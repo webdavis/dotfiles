@@ -19,8 +19,26 @@
 
 ## Commits
 
-- One commit per behavior change. History reads as what changed, never as how the work went.
-- Commit a behavior change once it is done.
+- One commit per change. A change is one thing someone could want to revert on its own.
+- A commit is defined by what it changes, never by its size.
+- Test-driven work:
+  1. Write one test, run it and see it fail, write just enough code to pass it, run it and see it pass. Then commit the test and the code together.
+  2. The next test is the next commit, made the same way.
+  3. A refactor, of the test or the code, is its own commit. Start it only from passing tests: if anything changed since the last passing run, run the tests first. Run them again after it. It never shares a commit with a new test or new behavior.
+  4. One refactor is one commit, even when it changes several places. Extracting a shared helper and switching both tests to it is one commit.
+  5. A test-driven commit that adds behavior is a feature, typed `feat`, even when its test shows a gap in the previous step's code. A bug fix, typed `fix`, repairs code that main already holds.
+  6. If a new test passes before any code is written, the existing code already covers it. Prove the test can fail: break the code that covers it, run the test and see it fail, restore the code and see it pass. Then commit the test alone, typed `test`.
+  7. Type a commit `test` only when it changes test files alone, to add a test or correct one. A test with the code that passes it is `feat` or `fix`. Restructuring tests without changing what they check is `refactor`. Changing test settings or the test runner is `chore`, `build` or `ci`.
+- Work without tests, such as configuration, docs and shell files:
+  1. Each change gets its own commit, where a change is one purpose. Turning on parallel tests and turning on random test order are two commits. Two edits that both serve parallel tests can be one.
+  2. Write no tests first, and add none unless asked.
+- A structural change, such as a rename or a move, never shares a commit with a behavior change.
+- Before writing code, list the commits the task will take, then follow the list.
+- Independent changes may be made together, but each commit holds exactly one of them. Commit them one at a time, staging only that change's files.
+- Finish and commit a change first when the next change edits the same file, or depends on it.
+- Never batch a step with the step that depends on its result: wait for the test run before committing.
+- Each commit must work on its own: its tests pass with only its own change in place.
+- History reads as what changed, never as how the work went.
 - Feedback on a commit that main does not hold yet, including an edit the owner makes by hand, is folded into that commit, never into a new one:
   - Use `git commit --amend` for the latest commit.
   - Use `git commit --fixup <commit>` and `git rebase --autosquash` for an older commit.
