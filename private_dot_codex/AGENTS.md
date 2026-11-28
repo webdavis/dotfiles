@@ -45,6 +45,7 @@
   - If the branch has already been pushed, then use `git push --force-with-lease` to push the updates.
 - Write a commit body only when it adds to the subject line. Keep it short.
 - The body holds only the why and what the diff does not show. No trailers, links or sign-offs that name the tool, model or session that wrote the commit.
+- A request to commit differently, such as "one commit", overrides these rules only when the message starts with the words "rule break".
 
 ## Git and GitHub
 
