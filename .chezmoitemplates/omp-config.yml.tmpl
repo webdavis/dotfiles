@@ -45,7 +45,7 @@
 {{- $merged = setValueAtPath (list "github" "enabled") true $merged -}}
 {{- $merged = setValueAtPath (list "astGrep" "enabled") true $merged -}}
 {{- $merged = setValueAtPath (list "checkpoint" "enabled") true $merged -}}
-{{- $merged = setValueAtPath (list "advisor" "enabled") true $merged -}}
+{{- $merged = setValueAtPath (list "advisor" "enabled") false $merged -}}
 {{- $merged = setValueAtPath (list "modelRoles" "advisor") "anthropic/claude-opus-5-5" $merged -}}
 
 {{- /* A long idle session shrinks before its prompt cache expires, so the next message re-sends less. */ -}}
