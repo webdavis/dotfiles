@@ -57,7 +57,9 @@ test-apply-log:
   ./scripts/test/apply-log.sh
 
 # Run all test suites.
-test: test-nvim test-nvim-lock test-bindings test-espanso-url-menu test-omp-extensions test-apply-log
+test: test-ci test-bindings
+
+test-ci: test-nvim test-nvim-lock test-espanso-url-menu test-omp-extensions test-apply-log
 
 # Run the CI gates locally before opening a pull request.
 ship:
