@@ -4,8 +4,9 @@
 # packages: the system_packages_autoinstall.yaml shape.
 # omp: what a Broccoli session on omp loads beyond its plugin folders. plugins: the agent-plugins.yaml shape,
 # installed in the broccoli profile. extensions: npm extensions installed in the broccoli profile, each named as
-# package. tech_support and engineering name the only other skills that load; an engineering session gets both
-# lists. auto lets the model pick the skill; manual loads it for /skill:<name> alone.
+# package, with any setting of its own under settings. tech_support and engineering name the only other skills that
+# load; an engineering session gets both lists. auto lets the model pick the skill; manual loads it for /skill:<name>
+# alone.
 # A skill whose plain name another plugin holds is named with its prefix, as in <plugin>/<skill>.
 broccoli:
   omp:
@@ -30,6 +31,8 @@ broccoli:
           - "worktrunk@worktrunk"
     extensions:
       - package: "@webdavis/omp-clearscreen"
+        settings:
+          key: "ctrl+l"
       - package: "@webdavis/omp-rex-session-start"
     bash:
       deny:

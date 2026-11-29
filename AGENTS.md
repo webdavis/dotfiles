@@ -52,6 +52,7 @@ Agent instructions belong in this file alone.
 ### omp extension from npm
 
 - Install: an entry under `omp.extensions` in `.chezmoidata/agent-plugins.yaml`, with its npm name as `package` and the tools that run unasked in its `allow` list.
+- Setting of the extension's own: its name and value under `settings` in its entry. The next apply sets it with `omp plugin config set`.
 - Remove:
   1. Remove its entry.
   2. `omp plugin uninstall <package>`.
@@ -90,7 +91,7 @@ Follow the steps under "Command line Tool or App" and "Agent Skills and Plugins"
 `sbs` and `sbe` start a Broccoli session on omp's `broccoli` profile. `sbs --claude` and `sbe --claude` start it on Claude Code, with the same plugin folders. `broccoli.omp` lists what the omp profile loads beyond those folders:
 
 - Plugin: an entry under `broccoli.omp.plugins`, shaped as in `agent-plugins.yaml`. To remove one, delete its entry, then run `omp --profile broccoli plugin uninstall <plugin>@<marketplace>`.
-- Extension from npm: an entry under `broccoli.omp.extensions`, with its npm name as `package`. To remove one, delete its entry, then run `omp --profile broccoli plugin uninstall <package>`.
+- Extension from npm: an entry under `broccoli.omp.extensions`, with its npm name as `package` and any setting of its own under `settings`. To remove one, delete its entry, then run `omp --profile broccoli plugin uninstall <package>`.
 - Skill: its name under `auto` or `manual` in `broccoli.omp.tech_support`, or in `broccoli.omp.engineering` when only an engineering session needs it. A skill named in neither list is absent from the session.
 - A skill whose plain name another plugin holds is named with its prefix, as `omp --profile broccoli skill list` prints it.
 - Shell command that runs unasked: its command words under `broccoli.omp.bash.allow`, as in `pylon issues get`. Name only commands that change nothing. A glob the session must refuse goes under `broccoli.omp.bash.deny`.
