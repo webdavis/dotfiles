@@ -23,15 +23,6 @@ header = '''
 # ~/.bashrc sources first.
 '''
 
-[render.menu]
-output = "dot_config/chord/bindings-menu.tsv"
-header = '''
-# GENERATED FILE: `chord render menu` over `dot_config/chord/bindings.toml`.
-# Edit the table and regenerate with `just chord-render`; a hand edit here
-# fails `just test-rust`.
-#
-'''
-
 [[group]]
 name = "editing"
 description = "Editing-mode switching and the readline motions that make vi-insert\nfeel like emacs where that is quicker."

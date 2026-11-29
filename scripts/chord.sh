@@ -5,7 +5,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BINDINGS_TABLE="${REPO_ROOT}/dot_config/chord/bindings.toml"
 CHORD_INSTALL_COMMAND="cargo install --git https://github.com/webdavis/chord chord"
-OUTPUTS=(bash menu)
+OUTPUTS=(bash)
 
 usage() {
   cat >&2 <<'USAGE'

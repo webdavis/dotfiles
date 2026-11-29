@@ -97,6 +97,6 @@ raycast-import:
 update-skills:
   ~/.cargo/bin/uu run skills
 
-# Regenerate the readline bindings and the binding-picker records from the binding table.
+# Regenerate the readline bindings from the binding table.
 chord-render:
   ./scripts/chord.sh render
