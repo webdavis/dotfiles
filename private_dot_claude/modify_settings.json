@@ -100,37 +100,30 @@
 
 {{- $hooks := dict -}}
 {{- range $event, $liveEntries := $liveHooks -}}
-{{-   $moshiHookEntries := list -}}
+{{-   $keptEntries := list -}}
 {{-   if eq (kindOf $liveEntries) "slice" -}}
 {{-     range $liveEntry := $liveEntries -}}
-{{-       $moshiHookCommands := list -}}
+{{-       $keptCommands := list -}}
 {{-       if eq (kindOf $liveEntry) "map" -}}
 {{-         $liveCommands := index $liveEntry "hooks" -}}
 {{-         if eq (kindOf $liveCommands) "slice" -}}
 {{-           range $liveCommand := $liveCommands -}}
-{{-             if contains "moshi-hook" (toJson $liveCommand) -}}
-{{-               $moshiHookCommands = append $moshiHookCommands $liveCommand -}}
+{{-             $liveCommandJson := toJson $liveCommand -}}
+{{-             if or (contains "moshi-hook" $liveCommandJson) (contains "rex __internal" $liveCommandJson) -}}
+{{-               $keptCommands = append $keptCommands $liveCommand -}}
 {{-             end -}}
 {{-           end -}}
 {{-         end -}}
 {{-       end -}}
-{{-       if $moshiHookCommands -}}
-{{-         $moshiHookEntries = append $moshiHookEntries (set $liveEntry "hooks" $moshiHookCommands) -}}
+{{-       if $keptCommands -}}
+{{-         $keptEntries = append $keptEntries (set $liveEntry "hooks" $keptCommands) -}}
 {{-       end -}}
 {{-     end -}}
 {{-   end -}}
-{{-   if $moshiHookEntries -}}
-{{-     $hooks = set $hooks $event $moshiHookEntries -}}
+{{-   if $keptEntries -}}
+{{-     $hooks = set $hooks $event $keptEntries -}}
 {{-   end -}}
 {{- end -}}
-
-{{- $rexSessionStartEntry := dict
-    "hooks" (list (dict
-      "type" "command"
-      "command" "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'"
-      "timeout" 5)) -}}
-{{- $moshiHookSessionStartEntries := get $hooks "SessionStart" | default list -}}
-{{- $hooks = set $hooks "SessionStart" (prepend $moshiHookSessionStartEntries $rexSessionStartEntry) -}}
 {{- $merged = setValueAtPath "hooks" $hooks $merged -}}
 
 {{- $statusLine := dict
