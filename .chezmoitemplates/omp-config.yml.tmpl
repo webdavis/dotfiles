@@ -21,7 +21,7 @@
 {{- $merged = setValueAtPath (list "bash" "patterns") (list
     (dict "match" "rm" "approval" "deny")
     (dict "match" "rm *" "approval" "deny")) $merged -}}
-{{- $merged = setValueAtPath (list "bash" "gitGuard") true $merged -}}
+{{- $merged = setValueAtPath (list "bash" "gitGuard") false $merged -}}
 
 {{- /* Tool problem reports and traces stay on this Mac. */ -}}
 {{- $merged = setValueAtPath (list "dev" "autoqa") false $merged -}}
