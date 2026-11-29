@@ -1,7 +1,6 @@
 ## Rules
 
 - Delete with `trash`, never `rm`.
-- To read a web page, run `scrapepage <url>`. It reads the tab the owner has open in Dia, or opens the page in Dia and closes it afterwards. chrome-devtools-axi drives that same Dia for anything beyond reading.
 - Change only what the task asks for. Report other changes worth making, such as docs, instead of making them.
 
 ## Code
