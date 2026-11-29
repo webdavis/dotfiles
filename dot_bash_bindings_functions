@@ -153,12 +153,6 @@ __bash_bindings_update_package_manager() {
   $command
 }
 
-redraw_prompt() {
-  tput rc
-  tput ed
-  tput sc
-}
-
 __bash_bindings_git_ls_files_with_last_modified() {
   printf "\n%-25s %-7s %s\n" "Last Modified" "Commit" "File"
   printf "%-25s %-10s %s\n" "-------------------------" "-------" "------------------------ "
