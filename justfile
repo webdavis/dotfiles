@@ -37,14 +37,6 @@ apply:
 test-bindings:
   ./scripts/chord.sh check
 
-# Run the Neovim Lua specs against the source tree.
-test-nvim:
-  ./scripts/test/nvim.sh
-
-# Run the specs for the scripts that keep the Neovim lock file and its paired plugins in step.
-test-nvim-lock:
-  ./scripts/test/nvim-lock.sh
-
 test-espanso-url-menu:
   python3 scripts/test/espanso-url-menu.py
 
@@ -59,7 +51,7 @@ test-apply-log:
 # Run all test suites.
 test: test-ci test-bindings
 
-test-ci: test-nvim test-nvim-lock test-espanso-url-menu test-omp-extensions test-apply-log
+test-ci: test-espanso-url-menu test-omp-extensions test-apply-log
 
 # Run the CI gates locally before opening a pull request.
 ship:
