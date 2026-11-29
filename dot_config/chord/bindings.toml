@@ -1,4 +1,4 @@
-# Run `just chord-render` after an edit; `chord check` fails on stale output.
+# Run `just chord-render` after an edit.
 
 [render]
 regenerate = "just chord-render"

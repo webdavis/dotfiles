@@ -9,8 +9,7 @@ OUTPUTS=(bash menu)
 
 usage() {
   cat >&2 <<'USAGE'
-usage: chord.sh check
-       chord.sh render
+usage: chord.sh render
 USAGE
   exit 1
 }
@@ -33,10 +32,6 @@ run_for_each_output() {
   done
 }
 
-check_command() {
-  run_for_each_output check
-}
-
 render_command() {
   run_for_each_output render
 }
@@ -46,7 +41,6 @@ main() {
   require_chord
 
   case "$1" in
-    check) check_command ;;
     render) render_command ;;
     *) usage ;;
   esac

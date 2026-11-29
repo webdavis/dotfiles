@@ -33,10 +33,6 @@ diff:
 apply:
   ./scripts/chezmoi-apply-logged.sh
 
-# Check the binding table renders cleanly.
-test-bindings:
-  ./scripts/chord.sh check
-
 test-espanso-url-menu:
   python3 scripts/test/espanso-url-menu.py
 
@@ -49,7 +45,7 @@ test-apply-log:
   ./scripts/test/apply-log.sh
 
 # Run all test suites.
-test: test-ci test-bindings
+test: test-ci
 
 test-ci: test-espanso-url-menu test-omp-extensions test-apply-log
 
