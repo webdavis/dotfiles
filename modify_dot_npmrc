@@ -1,6 +1,15 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* Keeps the settings npm writes itself, such as the login token, below the ones declared here. */ -}}
+{{- $declared := list "allow-scripts" "fund" -}}
 ; Lets these packages run their install scripts, which npm blocks by default.
 ; They need them to build native code or unpack their tools.
 allow-scripts=@github/keytar,@google/genai,@mistweaverco/tree-sitter-graphql,@mistweaverco/tree-sitter-kulala,@todoist/cli,better-sqlite3,esbuild,node-llama-cpp,node-pty,onnxruntime-node,protobufjs,tree-sitter,tree-sitter-go,tree-sitter-javascript,tree-sitter-python,tree-sitter-rust,tree-sitter-typescript
 
 ; Stops the funding message npm prints after most installs.
 fund=false
+{{- range splitList "\n" .chezmoi.stdin }}
+{{-   $line := trim . }}
+{{-   if and $line (not (hasPrefix ";" $line)) (not (hasPrefix "#" $line)) (not (has (trim (first (splitList "=" $line))) $declared)) }}
+{{ $line }}
+{{-   end }}
+{{- end }}
