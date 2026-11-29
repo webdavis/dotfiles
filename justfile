@@ -61,7 +61,8 @@ brew-upgrade:
   ~/.cargo/bin/uu run brew-and-repairs
   ~/.cargo/bin/uu run mas
 
-# Refresh the Homebrew shell environment cache.
+# Rebuilds the cached `brew shellenv` that .bashrc loads at startup.
+# Interactive shells rebuild it themselves, so only a machine that never opens one needs this.
 brew-cache-refresh:
   ./scripts/brew-cache-refresh.sh
 
