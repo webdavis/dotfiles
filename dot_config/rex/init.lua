@@ -51,6 +51,7 @@ rex.action({
 rex.bind("ctrl+d>/", "enter_copy_mode_and_search")
 rex.bind("cmd+f", "enter_copy_mode_and_search")
 rex.bind("ctrl+d>shift+r", "client.config.reload")
+rex.bind("ctrl+d>u", "client.quick_look")
 
 rex.mode("resize", { exclusive = true })
 rex.bind("ctrl+d>r", "client.mode.enter", { name = "resize" })
