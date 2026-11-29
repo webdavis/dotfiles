@@ -6,8 +6,7 @@
 # shellcheck disable=SC2016
 
 # GENERATED FILE: `chord render bash` over `dot_config/chord/bindings.toml`.
-# Edit the table and regenerate with `just chord-render`; a hand edit here
-# fails `just test-rust`.
+# Edit the table and regenerate with `just chord-render`.
 #
 # The shell functions these bindings call, and the `\C-x0`, `\C-x1` and
 # `\C-x2` helper macros, live in ~/.bash_bindings_functions, which
