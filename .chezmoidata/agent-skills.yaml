@@ -1,7 +1,7 @@
 # Skills per harness, grouped by the command that installs them. media: skills only a media session loads. omp: skills only omp loads.
 # repo: owner/repo[/path] for npx; slug: @owner/skill for clawhub; skill: a store folder another tool writes.
 # on_demand: loads only when asked. hermes: profiles that link it from the store.
-# claude_desktop: zipped by `just claude-desktop-skills`. hermes: `hermes -p <profile> skills install <identifier>`.
+# hermes: `hermes -p <profile> skills install <identifier>`.
 # A skill the Hermes hub refuses or lists stale reaches a profile through its npx or clawhub entry's hermes: list.
 skills:
   harnesses:
@@ -73,15 +73,6 @@ skills:
       elevenlabs:
         - hermes:
             - "lara"
-    claude_desktop:
-      - repo: "mattpocock/skills"
-        skills:
-          - "grill-me"
-          - "grilling"
-          - "wait-what"
-      - repo: "blader/humanizer"
-        skills:
-          - "humanizer"
     hermes:
       default:
         - "webdavis/pns/skills/loop"

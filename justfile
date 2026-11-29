@@ -81,10 +81,6 @@ macos-defaults-capture domain key *options:
 check-keepass:
   ./scripts/check-keepass-entries.sh
 
-# Zip each Claude Desktop skill into one folder, ready to drag into Claude Desktop.
-claude-desktop-skills folder=(home_directory() / "Desktop" / "claude-desktop-skills"):
-  ./scripts/claude-desktop-skills.sh "{{folder}}"
-
 # Open Raycast's Import Settings & Data for ~/.config/raycast/raycast.rayconfig.
 raycast-import:
   ./scripts/raycast-import.sh
