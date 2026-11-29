@@ -30,6 +30,7 @@ broccoli:
           - "worktrunk@worktrunk"
     extensions:
       - package: "@webdavis/omp-clearscreen"
+      - package: "@webdavis/omp-rex-session-start"
     bash:
       deny:
         - "pylon *--base-url*"
