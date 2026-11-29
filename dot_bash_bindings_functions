@@ -188,11 +188,3 @@ __bash_bindings_git_ls_files_with_last_modified() {
       "$file"
   done
 }
-
-bindings() {
-  if ! command -v chord &>/dev/null; then
-    echo 'bindings needs chord: cargo install --git https://github.com/webdavis/chord chord' >&2
-    return 1
-  fi
-  chord list --table "$HOME/.config/chord/bindings.toml" "$@"
-}

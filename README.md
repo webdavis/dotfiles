@@ -93,7 +93,7 @@ chezmoi edit <FILE>
 ## Keys
 
 Every shell key binding is a row in one table, [`dot_config/chord/bindings.toml`](./dot_config/chord/bindings.toml).
-`bindings` prints the table: key, group, description and action. `bindings --group git` prints one group.
+`chord list --table ~/.config/chord/bindings.toml` prints the table: key, group, description and action. Add `--group git` to print one group.
 
 ## Development Environment
 
