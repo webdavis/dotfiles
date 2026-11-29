@@ -56,10 +56,6 @@ ship:
   just lint-actions-security
   just lint-secrets
 
-# Install the contributor toolchain.
-setup:
-  ./scripts/setup.sh
-
 # Run the weekly Homebrew and App Store upgrade lanes manually.
 brew-upgrade:
   ~/.cargo/bin/uu run brew-and-repairs

@@ -97,20 +97,6 @@ Every shell key binding is a row in one table, [`dot_config/chord/bindings.toml`
 
 ## Development Environment
 
-This project's contributor toolchain uses Homebrew and uv. There is no Nix development shell.
-
-### Install
-
-From a fresh checkout, install `just` and run the setup recipe:
-
-```bash
-brew install just
-just setup
-```
-
-The recipe installs the contributor tools from [`Brewfile.dev`](./Brewfile.dev) and the pinned Markdown formatter with
-its plugins through uv.
-
 ### Commands
 
 Run the formatter and lint checks with:

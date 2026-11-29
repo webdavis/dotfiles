@@ -10,7 +10,6 @@ docs/
 private/
 
 justfile
-Brewfile.dev
 .envrc
 scripts/
 
