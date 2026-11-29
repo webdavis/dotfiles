@@ -46,7 +46,6 @@ default-root-container-orientation = 'auto' # Wide monitors lay windows side by 
     outer.right =      7
 
 [mode.main.binding]
-    cmd-h = []     # Turns off "Hide Application".
     cmd-alt-h = [] # Turns off "Hide Others".
 
     ctrl-cmd-period = 'exec-and-forget open -a KeePassXC' # Karabiner also sends this for Hyper+period.
