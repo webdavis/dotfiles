@@ -66,18 +66,6 @@ brew-upgrade:
 brew-cache-refresh:
   ./scripts/brew-cache-refresh.sh
 
-# Report macOS settings that differ from the tracked YAML.
-macos-defaults-drift:
-  ./scripts/macos-defaults/macos-defaults-drift.sh
-
-# Apply the tracked macOS settings.
-macos-defaults-apply:
-  ./scripts/macos-defaults/macos-defaults-apply.sh
-
-# Capture a live macOS setting into YAML. Pass `--host current` for ByHost storage.
-macos-defaults-capture domain key *options:
-  ./scripts/macos-defaults/macos-defaults-capture.sh "{{domain}}" "{{key}}" {{options}}
-
 # List KeePass entries the templates read that the database doesn't have. Asks for the database password.
 check-keepass:
   ./scripts/check-keepass-entries.sh
