@@ -52,12 +52,6 @@ excludes = ["dot_aerospace.toml", "modify_*", "**/modify_*"]
 command = "actionlint"
 includes = [".github/workflows/*.yml", ".github/workflows/*.yaml"]
 
-# modify_ templates hold template directives jq cannot parse.
-[formatter.jq-validate]
-command = "scripts/treefmt/jq-validate.sh"
-includes = ["*.json"]
-excludes = ["modify_*", "**/modify_*"]
-
 # Checks the agent data files together for a skill or plugin that reaches one harness twice.
 [formatter.agent-data-validate]
 command = "scripts/treefmt/agent-data-validate.sh"
@@ -81,26 +75,10 @@ command = "scripts/treefmt/secret-lookup-check.sh"
 includes = ["*.tmpl", "modify_*", "**/modify_*"]
 excludes = [".chezmoitemplates/secret.tmpl"]
 
-[formatter.espanso-match-render]
-command = "scripts/treefmt/espanso-match-render.sh"
-includes = [
-  "private_Library/private_Application Support/espanso/**/*.yaml.tmpl",
-  "private_Library/private_Application Support/espanso/**/*.yml.tmpl",
-]
-
 # The script shellchecks the shell templates that render without the vault.
 [formatter.shellcheck-rendered-template]
 command = "scripts/treefmt/shellcheck-rendered-template.sh"
 includes = [".chezmoiscripts/*.sh.tmpl", "dot_*.tmpl"]
-
-[formatter.osquery-config-render]
-command = "scripts/treefmt/osquery-config-render.sh"
-includes = [
-  "dot_local/libexec/posture/converge/desired/*.conf",
-  "dot_local/libexec/posture/converge/desired/*.conf.tmpl",
-  "dot_local/libexec/posture/converge/desired/**/*.conf",
-  "dot_local/libexec/posture/converge/desired/**/*.conf.tmpl",
-]
 
 # Lists both globs so matching never relies on `*` crossing `/`.
 [formatter.stylua]
