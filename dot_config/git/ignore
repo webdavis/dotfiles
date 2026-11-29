@@ -3,3 +3,6 @@
 
 # xcodebuild.nvim writes its build state into every Swift project it opens.
 **/.nvim/
+
+# Finder writes this into every folder it opens.
+.DS_Store
