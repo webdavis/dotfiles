@@ -16,7 +16,7 @@ jobs:
           fetch-depth: 0
       - name: Install the lint and test toolchain (Homebrew + uv, no nix)
         run: |
-          brew install actionlint age bash chezmoi coreutils emmylua_ls fzf gitleaks jq just luacheck neovim oven-sh/bun/bun python ripgrep ruff shellcheck shfmt stylua taplo treefmt uv yq zizmor
+          brew install actionlint age bash chezmoi emmylua_ls gitleaks jq just luacheck oven-sh/bun/bun python shellcheck shfmt stylua taplo treefmt uv yq zizmor
           echo "HOMEBREW_PREFIX=$(brew --prefix)" >> "$GITHUB_ENV"
       - name: Lint drift gate (treefmt)
         run: just lint-gate
