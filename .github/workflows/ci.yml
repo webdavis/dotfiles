@@ -15,7 +15,14 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Caches/Homebrew/downloads
+          key: ${{ runner.os }}-brew-downloads-${{ hashFiles('.github/workflows/ci.yml') }}
+          restore-keys: ${{ runner.os }}-brew-downloads-
       - name: Install the lint and test toolchain (Homebrew + uv, no nix)
+        env:
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
         run: |
           brew install actionlint bash chezmoi emmylua_ls gitleaks jq just luacheck neovim python shellcheck shfmt stylua taplo treefmt uv yq zizmor
           echo "HOMEBREW_PREFIX=$(brew --prefix)" >> "$GITHUB_ENV"
