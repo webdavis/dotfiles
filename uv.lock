@@ -1,8 +1,26 @@
 version = 1
 revision = 5
-requires-python = ">=3.14"
+requires-python = ">=3.12"
 
-[manifest.dependency-groups]
+[[package]]
+name = "dotfiles"
+version = "0"
+source = { virtual = "." }
+
+[package.dev-dependencies]
+dev = [
+    { name = "mdformat" },
+    { name = "mdformat-config" },
+    { name = "mdformat-footnote" },
+    { name = "mdformat-frontmatter" },
+    { name = "mdformat-gfm" },
+    { name = "mdformat-gfm-alerts" },
+    { name = "mdformat-tables" },
+]
+
+[package.metadata]
+
+[package.metadata.requires-dev]
 dev = [
     { name = "mdformat", specifier = "==0.7.22" },
     { name = "mdformat-config", specifier = "==0.2.1" },
