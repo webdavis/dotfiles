@@ -80,7 +80,6 @@ plugins:
             - "ffgrep"
             - "fff-multi-grep"
         - package: "omp-cache-meter"
-        - package: "@jetserge/pi-contextual-stash"
         - package: "@webdavis/omp-clearscreen"
           settings:
             key: "ctrl+l"
