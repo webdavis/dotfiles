@@ -159,7 +159,7 @@ rex.bind("cmd+d", "client.notice.dismiss")
 rex.bind("ctrl+shift+cmd+space", "pane.minimize_all_floating")
 rex.bind("cmd+/", "enter_copy_mode_and_search")
 rex.bind("ctrl+cmd+s", "session.switch")
-rex.bind("ctrl+cmd+o", "pane.go_to")
+rex.bind("shift+cmd+p", "pane.go_to")
 
 local pwe_loaded, pwe = pcall(require, "pwe")
 if pwe_loaded then
