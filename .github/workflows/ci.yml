@@ -14,9 +14,10 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       - name: Install the lint and test toolchain (Homebrew + uv, no nix)
         run: |
-          brew install actionlint bash chezmoi emmylua_ls gitleaks jq just luacheck neovim oven-sh/bun/bun python shellcheck shfmt stylua taplo treefmt uv yq zizmor
+          brew install actionlint bash chezmoi emmylua_ls gitleaks jq just luacheck neovim python shellcheck shfmt stylua taplo treefmt uv yq zizmor
           echo "HOMEBREW_PREFIX=$(brew --prefix)" >> "$GITHUB_ENV"
       - name: Lint drift gate (treefmt)
         run: just lint-gate
