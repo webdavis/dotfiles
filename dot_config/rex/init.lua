@@ -163,6 +163,8 @@ rex.bind("shift+cmd+p", "pane.go_to")
 rex.bind("cmd+'", "pane.rename")
 rex.bind("shift+cmd+'", "client.tab.rename")
 rex.bind("ctrl+cmd+'", "session.rename")
+rex.bind("shift+cmd+o", "client.prompt.previous")
+rex.bind("shift+cmd+i", "client.prompt.next")
 
 local pwe_loaded, pwe = pcall(require, "pwe")
 if pwe_loaded then
