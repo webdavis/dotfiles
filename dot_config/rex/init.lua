@@ -165,6 +165,20 @@ rex.bind("shift+cmd+'", "client.tab.rename")
 rex.bind("ctrl+cmd+'", "session.rename")
 rex.bind("shift+cmd+o", "client.prompt.previous")
 rex.bind("shift+cmd+i", "client.prompt.next")
+rex.action({
+  name = "smart_paste",
+  title = "Paste (raw text in omp)",
+  run = function(ctx)
+    local found, process = pcall(rex.block.call, "com.superlogical.terminal", "process", { block_id = ctx.block_id })
+    local program = found and process.foreground and process.foreground.name
+    if program == "omp" then
+      rex.client.queue("pane.send_key", { key = "ctrl+shift+v" })
+    else
+      rex.client.queue("pane.paste")
+    end
+  end,
+})
+rex.bind("cmd+v", "smart_paste")
 
 local pwe_loaded, pwe = pcall(require, "pwe")
 if pwe_loaded then
