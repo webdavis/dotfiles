@@ -277,6 +277,14 @@ packages:
           packages:
             - vpt
     uv:
+      - name: mdformat
+        with:
+          - mdformat-config
+          - mdformat-footnote
+          - mdformat-frontmatter
+          - mdformat-gfm
+          - mdformat-gfm-alerts
+          - mdformat-tables
       - nano-pdf
       - pymobiledevice3
       - sherlock-project

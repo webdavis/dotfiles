@@ -397,10 +397,22 @@ install_uv_tool_on_python() {
   uv tool install --python "$python_version" "$package"
 }
 
+install_uv_tool_with_plugins() {
+  local package=$1 plugin
+  shift
+  local with=()
+  for plugin in "$@"; do
+    with+=(--with "$plugin")
+  done
+  uv tool install "${with[@]}" "$package"
+}
+
 install_declared_uv_tools() {
   report_section 'uv' 'tool installs' >&2
 {{- range .packages.macos.uv }}
-{{- if hasPrefix "whisply" . }}
+{{- if kindIs "map" . }}
+  install_uv_tool_with_plugins {{ .name | quote }}{{ range .with }} {{ . | quote }}{{ end }}
+{{- else if hasPrefix "whisply" . }}
   install_uv_tool_on_python 3.12 {{ . | quote }}
 {{- else }}
   install_uv_tool {{ . | quote }}
