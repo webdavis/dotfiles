@@ -30,3 +30,5 @@ dot_config/nvim/private/
 
 # The pickers write Python bytecode beside their sources.
 __pycache__/
+
+.venv/

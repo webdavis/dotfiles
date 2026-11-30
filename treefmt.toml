@@ -20,7 +20,8 @@ excludes = ["*.tmpl"]
 
 # Skill, agent and output-style Markdown stays exactly as written.
 [formatter.mdformat]
-command = "mdformat"
+command = "uv"
+options = ["run", "--locked", "mdformat"]
 includes = ["*.md"]
 excludes = [
   "private_dot_claude/skills/**",
@@ -35,8 +36,8 @@ excludes = [
 ]
 
 [formatter.mdformat-rules]
-command = "mdformat"
-options = ["--wrap", "keep"]
+command = "uv"
+options = ["run", "--locked", "mdformat", "--wrap", "keep"]
 includes = ["AGENTS.md", "private_dot_codex/AGENTS.md", "TASKS.md"]
 
 # Skips dot_aerospace.toml to keep its hand alignment.

@@ -22,6 +22,8 @@ scripts/
 .mdformat.toml
 treefmt.toml
 ruff.toml
+pyproject.toml
+uv.lock
 
 tmp.*
 **/__pycache__
