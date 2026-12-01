@@ -13,7 +13,7 @@ dev = [
   "mdformat-config==0.2.1",
   "mdformat-footnote==0.1.1",
   "mdformat-frontmatter==2.0.8",
-  "mdformat-gfm==0.4.1",
+  "mdformat-gfm==1.0.0",
   "mdformat-gfm-alerts==2.0.0",
   "mdformat-tables==1.0.0",
 ]
