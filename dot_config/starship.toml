@@ -30,7 +30,7 @@ $time\
 
 # A cold `git status` in a large repo is slow, and a shorter timeout drops the git segment.
 scan_timeout = 30
-command_timeout = 1500
+command_timeout = 3000
 
 [os.symbols]
 Windows = "󰍲"
