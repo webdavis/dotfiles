@@ -227,6 +227,18 @@ broccoli-get-org-config-from-db() (
   psql "$broccoli_db_uri" -X -A -t -P pager=off -v ON_ERROR_STOP=1 -v org_id="$org_id" <<<"$sql_query" | jq .
 )
 
+print_orgs_as_colored_table() {
+  local orgs="$1"
+  local bold=$'\e[1m' cyan=$'\e[36m' reset=$'\e[0m'
+  local uuid_length=36
+  local id name
+
+  printf '%s%-*s  %s%s\n' "$bold" "$uuid_length" 'ID' 'NAME' "$reset"
+  while IFS=$'\t' read -r id name; do
+    printf '%s%s%s  %s\n' "$cyan" "$id" "$reset" "$name"
+  done <<<"$orgs"
+}
+
 broccoli-get-all-orgs-with-feature-flag() (
   local feature_flag="${1:-}"
   if [[ $# != 1 || -z $feature_flag ]]; then
@@ -246,7 +258,11 @@ broccoli-get-all-orgs-with-feature-flag() (
     return 1
   fi
 
-  echo "$orgs"
+  if [[ -t 1 ]]; then
+    print_orgs_as_colored_table "$orgs"
+  else
+    echo "$orgs"
+  fi
 )
 {{ end -}}
 
