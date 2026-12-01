@@ -198,7 +198,7 @@ alias sbe='start-broccoli-session "broccoli-tech-support broccoli-engineering"'
 get_envrc_keyvalue() {
   local envrc="$1"
   local key="$2"
-  local value
+  local value line
 
   while IFS= read -r line || [[ -n $line ]]; do
     [[ $line == $key=* ]] && value="${line#*=}"
