@@ -247,16 +247,26 @@ print_orgs_as_colored_table() {
 }
 
 broccoli-get-all-orgs-with-feature-flag() (
+  local output_format=table
+  if [[ ${1:-} == --json ]]; then
+    output_format=json
+    shift
+  fi
+
   local feature_flag="${1:-}"
   if [[ $# != 1 || -z $feature_flag ]]; then
-    echo "Usage: broccoli-get-all-orgs-with-feature-flag <feature-flag>" >&2
+    echo "Usage: broccoli-get-all-orgs-with-feature-flag [--json] <feature-flag>" >&2
     return 2
   fi
 
   local broccoli_db_uri
   broccoli_db_uri="$(get_envrc_keyvalue "${HOME}/.broccoli-skills.env" 'broccoli_db_uri')" || return 2
 
-  local sql_query="select id, is_active::text, crm_name, name from orgs where feature_flags @> jsonb_build_object(:'feature_flag', true) order by name;"
+  local orgs_with_flag_on="from orgs where feature_flags @> jsonb_build_object(:'feature_flag', true) order by name"
+  local sql_query="select id, is_active::text, crm_name, name ${orgs_with_flag_on};"
+  if [[ $output_format == json ]]; then
+    sql_query="select jsonb_build_object('id', id, 'is_active', is_active, 'crm_name', crm_name, 'name', name) ${orgs_with_flag_on};"
+  fi
   local orgs
   orgs="$(psql "$broccoli_db_uri" -X -A -t -F $'\t' -P pager=off -v ON_ERROR_STOP=1 -v feature_flag="$feature_flag" <<<"$sql_query")" || return 2
 
@@ -265,7 +275,7 @@ broccoli-get-all-orgs-with-feature-flag() (
     return 1
   fi
 
-  if [[ -t 1 ]]; then
+  if [[ $output_format == table && -t 1 ]]; then
     print_orgs_as_colored_table "$orgs"
   else
     echo "$orgs"
