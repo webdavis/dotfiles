@@ -28,6 +28,8 @@ eval:
   autoBackground:
     enabled: true
 includeWorkspaceTree: false
+live:
+  voice: ember
 mcp:
   renderMarkdownResults: true
 omitThinking: false
