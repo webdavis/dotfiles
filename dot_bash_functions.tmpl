@@ -229,13 +229,20 @@ broccoli-get-org-config-from-db() (
 
 print_orgs_as_colored_table() {
   local orgs="$1"
-  local bold=$'\e[1m' cyan=$'\e[36m' reset=$'\e[0m'
-  local uuid_length=36
-  local id name
+  local bold=$'\e[1m' cyan=$'\e[36m' green=$'\e[32m' red=$'\e[31m' reset=$'\e[0m'
+  local active_heading='ACTIVE' crm_heading='CRM'
+  local uuid_length=36 active_width=${#active_heading} crm_width=${#crm_heading}
+  local id is_active active_color crm name
 
-  printf '%s%-*s  %s%s\n' "$bold" "$uuid_length" 'ID' 'NAME' "$reset"
-  while IFS=$'\t' read -r id name; do
-    printf '%s%s%s  %s\n' "$cyan" "$id" "$reset" "$name"
+  while IFS=$'\t' read -r _ _ crm _; do
+    ((${#crm} > crm_width)) && crm_width=${#crm}
+  done <<<"$orgs"
+
+  printf '%s%-*s  %-*s  %-*s  %s%s\n' "$bold" "$uuid_length" 'ID' "$active_width" "$active_heading" "$crm_width" "$crm_heading" 'NAME' "$reset"
+  while IFS=$'\t' read -r id is_active crm name; do
+    active_color="$red"
+    [[ $is_active == true ]] && active_color="$green"
+    printf '%s%s%s  %s%-*s%s  %-*s  %s\n' "$cyan" "$id" "$reset" "$active_color" "$active_width" "$is_active" "$reset" "$crm_width" "$crm" "$name"
   done <<<"$orgs"
 }
 
@@ -249,7 +256,7 @@ broccoli-get-all-orgs-with-feature-flag() (
   local broccoli_db_uri
   broccoli_db_uri="$(get_envrc_keyvalue "${HOME}/.broccoli-skills.env" 'broccoli_db_uri')" || return 2
 
-  local sql_query="select id, name from orgs where feature_flags @> jsonb_build_object(:'feature_flag', true) order by name;"
+  local sql_query="select id, is_active::text, crm_name, name from orgs where feature_flags @> jsonb_build_object(:'feature_flag', true) order by name;"
   local orgs
   orgs="$(psql "$broccoli_db_uri" -X -A -t -F $'\t' -P pager=off -v ON_ERROR_STOP=1 -v feature_flag="$feature_flag" <<<"$sql_query")" || return 2
 
