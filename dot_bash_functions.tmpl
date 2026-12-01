@@ -213,7 +213,8 @@ get_envrc_keyvalue() {
 }
 
 broccoli-get-org-config-from-db() (
-  if [[ $# != 1 || -z ${1:-} ]]; then
+  local org_id="${1:-}"
+  if [[ $# != 1 || -z $org_id ]]; then
     echo "Usage: broccoli-get-org-config-from-db <org-id>" >&2
     return 1
   fi
@@ -223,7 +224,7 @@ broccoli-get-org-config-from-db() (
   broccoli_db_uri="$(get_envrc_keyvalue "${HOME}/.broccoli-skills.env" 'broccoli_db_uri')" || return
 
   local sql_query="select crm_config from orgs where id = :'org_id';"
-  psql "$broccoli_db_uri" -X -A -t -P pager=off -v ON_ERROR_STOP=1 -v org_id="$1" <<<"$sql_query" | jq .
+  psql "$broccoli_db_uri" -X -A -t -P pager=off -v ON_ERROR_STOP=1 -v org_id="$org_id" <<<"$sql_query" | jq .
 )
 {{ end -}}
 
