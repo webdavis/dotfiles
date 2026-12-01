@@ -226,6 +226,28 @@ broccoli-get-org-config-from-db() (
   local sql_query="select crm_config from orgs where id = :'org_id';"
   psql "$broccoli_db_uri" -X -A -t -P pager=off -v ON_ERROR_STOP=1 -v org_id="$org_id" <<<"$sql_query" | jq .
 )
+
+broccoli-get-all-orgs-with-feature-flag() (
+  local feature_flag="${1:-}"
+  if [[ $# != 1 || -z $feature_flag ]]; then
+    echo "Usage: broccoli-get-all-orgs-with-feature-flag <feature-flag>" >&2
+    return 2
+  fi
+
+  local broccoli_db_uri
+  broccoli_db_uri="$(get_envrc_keyvalue "${HOME}/.broccoli-skills.env" 'broccoli_db_uri')" || return 2
+
+  local sql_query="select id, name from orgs where feature_flags @> jsonb_build_object(:'feature_flag', true) order by name;"
+  local orgs
+  orgs="$(psql "$broccoli_db_uri" -X -A -t -F $'\t' -P pager=off -v ON_ERROR_STOP=1 -v feature_flag="$feature_flag" <<<"$sql_query")" || return 2
+
+  if [[ -z $orgs ]]; then
+    echo "No orgs have ${feature_flag} enabled" >&2
+    return 1
+  fi
+
+  echo "$orgs"
+)
 {{ end -}}
 
 start-claude-with-media-tools() {
