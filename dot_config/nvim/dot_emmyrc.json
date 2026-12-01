@@ -3,7 +3,7 @@
     "version": "LuaJIT"
   },
   "diagnostics": {
-    "globals": ["Snacks"]
+    "globals": ["Snacks", "map"]
   },
   "workspace": {
     "ignoreGlobs": ["**/tests/**"],
