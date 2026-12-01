@@ -65,6 +65,8 @@ return {
           TreesitterContextLineNumber = { fg = colors.lavender, bg = colors.surface0 },
           TreesitterContextBottom = { underline = true, sp = colors.lavender },
           TreesitterContextLineNumberBottom = { fg = colors.lavender, underline = true, sp = colors.lavender },
+          -- The tabline's other files and tabs sit on a raised tab, apart from the bar behind them.
+          TabLine = { fg = colors.text, bg = colors.surface0 },
         }
       end,
     },
@@ -186,6 +188,7 @@ return {
             "buffers",
             mode = 2,
             use_mode_colors = true,
+            buffers_color = { inactive = "TabLine" },
             symbols = { modified = " ●", alternate_file = "", directory = "" },
             filetype_names = {
               checkhealth = "Health",
@@ -201,6 +204,7 @@ return {
           {
             "tabs",
             mode = 1,
+            tabs_color = { inactive = "TabLine" },
             cond = function()
               return #vim.api.nvim_list_tabpages() > 1
             end,
