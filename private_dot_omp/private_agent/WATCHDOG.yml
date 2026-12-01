@@ -1,0 +1,10 @@
+advisors:
+  - name: default
+    model: anthropic/claude-sonnet-5-5
+    tools:
+      - read
+      - security_scan
+      - debug
+      - glob
+      - grep
+      - lsp
