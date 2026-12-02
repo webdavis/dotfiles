@@ -74,11 +74,6 @@ plugins:
             - "security-guidance@claude-plugins-official"
             - "playwright@claude-plugins-official"
       extensions:
-        - package: "@ff-labs/pi-fff"
-          allow:
-            - "fffind"
-            - "ffgrep"
-            - "fff-multi-grep"
         - package: "omp-cache-meter"
         - package: "@webdavis/omp-clearscreen"
           settings:
