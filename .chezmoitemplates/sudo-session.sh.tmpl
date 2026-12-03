@@ -60,6 +60,9 @@ keep_sudo_ticket_fresh_until_the_apply_ends() {
 }
 
 authenticate_sudo_once() {
+  local started=$SECONDS waited
   sudo -v
+  waited=$((SECONDS - started))
+  ((waited < 1)) || printf 'waited %ds for the password\n' "$waited"
   keep_sudo_ticket_fresh_until_the_apply_ends
 }

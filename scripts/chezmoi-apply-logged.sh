@@ -246,6 +246,10 @@ print_slowest_steps_table() {
       contexts[rows] = context
       in_all += lasted[rows]
     }
+    /^waited [0-9]+s for the password$/ {
+      if (steps > 0) waited[steps] += $2 + 0
+      next
+    }
     match($0, / \[at [0-9]+s\]$/) {
       steps++
       began[steps] = substr($0, RSTART + 5, RLENGTH - 7) + 0
@@ -259,7 +263,10 @@ print_slowest_steps_table() {
     END {
       if (steps == 0) exit
       add(began[1], "startup", "templates and the vault")
-      for (i = 1; i <= steps; i++) add((i < steps ? began[i + 1] : total) - began[i], seen_tool[i], seen_context[i])
+      for (i = 1; i <= steps; i++) {
+        add((i < steps ? began[i + 1] : total) - began[i] - waited[i], seen_tool[i], seen_context[i])
+        total_waited += waited[i]
+      }
       for (i = 1; i < rows; i++) {
         longest = i
         for (j = i + 1; j <= rows; j++) if (lasted[j] > lasted[longest]) longest = j
@@ -274,8 +281,9 @@ print_slowest_steps_table() {
         if (length(tools[i]) > name_width) name_width = length(tools[i])
         if (length(contexts[i]) > context_width) context_width = length(contexts[i])
       }
-      time_format = "%" length(in_all "") "ds"
-      rule = paint("38;5;238", repeat("─", 2 + length(in_all "") + 2 + width + 2 + 4 + 2 + name_width + 2 + context_width))
+      digits = length((in_all > total_waited ? in_all : total_waited) "")
+      time_format = "%" digits "ds"
+      rule = paint("38;5;238", repeat("─", 2 + digits + 2 + width + 2 + 4 + 2 + name_width + 2 + context_width))
       print paint("1;38;5;221", "Slowest steps")
       print rule
       for (i = 1; i <= shown; i++) {
@@ -295,6 +303,7 @@ print_slowest_steps_table() {
       }
       print rule
       printf "  %s  %s\n", paint("2", sprintf(time_format, in_all)), paint("2", "in all")
+      if (total_waited >= 1) printf "  %s  %s\n", paint("2", sprintf(time_format, total_waited)), paint("2", "at the password prompt")
     }'
 }
 
