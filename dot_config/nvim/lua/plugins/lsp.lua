@@ -167,6 +167,7 @@ return {
         "rust_analyzer",
         "terraformls",
         "tflint",
+        "vtsls",
         "zls",
       },
       -- rustaceanvim starts rust-analyzer itself, so starting it here too would attach a second server.
