@@ -98,7 +98,7 @@ step_names_in_the_slowest_steps_table_of_the_log() {
   case_folder="$(mktemp -d "$scratch_folder/case.XXXXXX")"
   install_chezmoi_stand_in_that_prints "$case_folder" "$steps_with_times"
   run_logged_apply_with_stand_in "$case_folder"
-  sed -n '/^Slowest steps$/,/^finished: /p' "$case_folder/logs/latest.apply.log" | grep '█' | sed -E 's/^ *[0-9]+s[ █]*[0-9]+% +//' | tr -s ' '
+  sed -n '/^Slowest steps$/,/^finished: /p' "$case_folder/logs/latest.apply.log" | grep '▬' | sed -E 's/^ *[0-9]+s[ ▬]*[0-9]+% +//' | tr -s ' '
 }
 
 terminal_text_after_an_apply_with_timed_steps() {
@@ -106,6 +106,16 @@ terminal_text_after_an_apply_with_timed_steps() {
   case_folder="$(mktemp -d "$scratch_folder/case.XXXXXX")"
   install_chezmoi_stand_in_that_prints "$case_folder" "$steps_with_times"
   CHEZMOI_APPLY_LOG_DIR="$case_folder/logs" PATH="$case_folder/bin:$PATH" "$apply_logged" 2>&1 >/dev/null </dev/null
+}
+
+readonly steps_that_run_past_999_seconds=$'age ── a [at 0s]\nnvim ── b [at 5s]\ngpg ── c [at 1005s]'
+
+widths_of_the_time_column_in_the_slowest_steps_table() {
+  local case_folder
+  case_folder="$(mktemp -d "$scratch_folder/case.XXXXXX")"
+  install_chezmoi_stand_in_that_prints "$case_folder" "$steps_that_run_past_999_seconds"
+  run_logged_apply_with_stand_in "$case_folder"
+  sed -n '/^Slowest steps$/,/^finished: /p' "$case_folder/logs/latest.apply.log" | grep '^ ' | sed -E 's/^( *[0-9]+s  ).*/\1/' | awk '{ print length($0) }' | sort -u | wc -l | tr -d ' '
 }
 
 readonly indented_installer_errors=$'verify FAILED, 2 problem(s):\n  PermitRootLogin is yes\n  - PasswordAuthentication is yes\n+ a line that starts with a plus'
@@ -172,6 +182,10 @@ expect 'no table is logged when no step header has a time' \
 
 expect 'the slowest steps table also prints when the apply ends' \
   "$(terminal_text_after_an_apply_with_timed_steps | grep -c 'Slowest steps')" \
+  '1'
+
+expect 'the time column keeps one width when the total has more digits than the steps' \
+  "$(widths_of_the_time_column_in_the_slowest_steps_table)" \
   '1'
 
 rm -rf "$scratch_folder"

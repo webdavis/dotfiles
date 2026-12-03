@@ -272,18 +272,19 @@ print_slowest_steps_table() {
         shown++
         if (length(tools[i]) > name_width) name_width = length(tools[i])
       }
-      print paint("1;38;5;212", "Slowest steps")
+      time_format = "%" length(in_all "") "ds"
+      print paint("1;38;5;80", "Slowest steps")
       for (i = 1; i <= shown; i++) {
         cells = int(lasted[i] * width / lasted[1] + 0.5)
         if (cells < 1) cells = 1
         printf "  %s  %s%s  %s  %s  %s\n", \
-          paint("1", sprintf("%3ds", lasted[i])), \
-          paint("38;5;212", repeat("█", cells)), repeat(" ", width - cells), \
+          paint("1", sprintf(time_format, lasted[i])), \
+          paint("38;5;80", repeat("▬", cells)), repeat(" ", width - cells), \
           paint("2", sprintf("%3d%%", int(lasted[i] * 100 / in_all + 0.5))), \
           paint("1", tools[i] repeat(" ", name_width - length(tools[i]))), \
           paint("2", contexts[i])
       }
-      printf "  %s  %s\n", paint("2", sprintf("%3ds", in_all)), paint("2", "in all")
+      printf "  %s  %s\n", paint("2", sprintf(time_format, in_all)), paint("2", "in all")
     }'
 }
 
