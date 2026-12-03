@@ -118,6 +118,39 @@ widths_of_the_time_column_in_the_slowest_steps_table() {
   sed -n '/^Slowest steps$/,/^finished: /p' "$case_folder/logs/latest.apply.log" | grep '^ ' | sed -E 's/^( *[0-9]+s  ).*/\1/' | awk '{ print length($0) }' | sort -u | wc -l | tr -d ' '
 }
 
+colored_terminal_text_after_an_apply_with_timed_steps() {
+  local case_folder
+  case_folder="$(mktemp -d "$scratch_folder/case.XXXXXX")"
+  install_chezmoi_stand_in_that_prints "$case_folder" "$steps_with_times"
+  script -q /dev/null env -u NO_COLOR CHEZMOI_APPLY_LOG_DIR="$case_folder/logs" PATH="$case_folder/bin:$PATH" "$apply_logged" </dev/null
+}
+
+readonly escape=$'\033'
+
+bar_colors_found_in_the_colored_table() {
+  local text code
+  text="$(colored_terminal_text_after_an_apply_with_timed_steps)"
+  for code in 78 203; do
+    [[ $text == *"${escape}[38;5;${code}m▬"* ]] && printf '%s\n' "$code"
+  done
+}
+
+percentage_and_description_colors_in_the_colored_table() {
+  local text pct description
+  text="$(colored_terminal_text_after_an_apply_with_timed_steps)"
+  pct="$(sed -nE "s/.*$escape\[([0-9;]*)m +[0-9]+%.*/\1/p" <<<"$text" | head -1)"
+  description="$(sed -nE "s/.*$escape\[([0-9;]*)mplugins.*/\1/p" <<<"$text" | head -1)"
+  printf '%s %s\n' "$pct" "$description"
+}
+
+lines_that_frame_the_slowest_steps_table_in_the_log() {
+  local case_folder
+  case_folder="$(mktemp -d "$scratch_folder/case.XXXXXX")"
+  install_chezmoi_stand_in_that_prints "$case_folder" "$steps_with_times"
+  run_logged_apply_with_stand_in "$case_folder"
+  sed -n '/^Slowest steps$/,/^finished: /p' "$case_folder/logs/latest.apply.log" | grep -c '^─'
+}
+
 readonly indented_installer_errors=$'verify FAILED, 2 problem(s):\n  PermitRootLogin is yes\n  - PasswordAuthentication is yes\n+ a line that starts with a plus'
 readonly diff_of_a_secret_file=$'diff --git a/.env b/.env\nindex 111..222 100600\n--- a/.env\n+++ b/.env\n@@ -1,3 +1,3 @@ NEIGHBOUR_KEY=leaked\n TOKEN_A=keep\n-TOKEN_B=old\n+TOKEN_B=new\n TOKEN_C=keep'
 readonly diff_removing_a_line_that_looks_like_a_file_header=$'--- a/notes\n+++ b/notes\n@@ -1,2 +1 @@\n--- a secret rule\n kept'
@@ -187,6 +220,18 @@ expect 'the slowest steps table also prints when the apply ends' \
 expect 'the time column keeps one width when the total has more digits than the steps' \
   "$(widths_of_the_time_column_in_the_slowest_steps_table)" \
   '1'
+
+expect 'a rule sits above the rows and above the total of the slowest steps table' \
+  "$(lines_that_frame_the_slowest_steps_table_in_the_log)" \
+  '2'
+
+expect 'the slowest bar ends red and every bar starts green' \
+  "$(bar_colors_found_in_the_colored_table)" \
+  $'78\n203'
+
+expect 'the percentage has a different color from the description' \
+  "$(percentage_and_description_colors_in_the_colored_table)" \
+  '38;5;109 2'
 
 rm -rf "$scratch_folder"
 ((failures == 0))

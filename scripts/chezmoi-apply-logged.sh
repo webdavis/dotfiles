@@ -268,22 +268,32 @@ print_slowest_steps_table() {
         swap = contexts[i]; contexts[i] = contexts[longest]; contexts[longest] = swap
       }
       if (lasted[1] < 1) exit
+      split("78 114 185 221 209 203", stops, " ")
       for (i = 1; i <= rows && shown < show && lasted[i] >= 1; i++) {
         shown++
         if (length(tools[i]) > name_width) name_width = length(tools[i])
+        if (length(contexts[i]) > context_width) context_width = length(contexts[i])
       }
       time_format = "%" length(in_all "") "ds"
-      print paint("1;38;5;80", "Slowest steps")
+      rule = paint("38;5;238", repeat("─", 2 + length(in_all "") + 2 + width + 2 + 4 + 2 + name_width + 2 + context_width))
+      print paint("1;38;5;221", "Slowest steps")
+      print rule
       for (i = 1; i <= shown; i++) {
         cells = int(lasted[i] * width / lasted[1] + 0.5)
         if (cells < 1) cells = 1
+        bar = ""
+        for (cell = 0; cell < cells; cell++) {
+          bar_end_color = stops[int(cell * 6 / width) + 1]
+          bar = bar paint("38;5;" bar_end_color, "▬")
+        }
         printf "  %s  %s%s  %s  %s  %s\n", \
           paint("1", sprintf(time_format, lasted[i])), \
-          paint("38;5;80", repeat("▬", cells)), repeat(" ", width - cells), \
-          paint("2", sprintf("%3d%%", int(lasted[i] * 100 / in_all + 0.5))), \
-          paint("1", tools[i] repeat(" ", name_width - length(tools[i]))), \
+          bar, repeat(" ", width - cells), \
+          paint("38;5;109", sprintf("%3d%%", int(lasted[i] * 100 / in_all + 0.5))), \
+          paint("1;38;5;" bar_end_color, tools[i] repeat(" ", name_width - length(tools[i]))), \
           paint("2", contexts[i])
       }
+      print rule
       printf "  %s  %s\n", paint("2", sprintf(time_format, in_all)), paint("2", "in all")
     }'
 }
