@@ -32,3 +32,7 @@ dot_config/nvim/private/
 __pycache__/
 
 .venv/
+
+# A rendered copy of either file holds the Broccoli database login. Their templates have other names.
+private_dot_omp/**/private_pgpass
+private_dot_omp/**/private_dot_env
