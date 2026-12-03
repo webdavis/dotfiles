@@ -118,6 +118,7 @@ return {
       "xml",
       "yaml",
       "zig",
+      "zsh",
     },
   },
   config = function(plugin, opts)
