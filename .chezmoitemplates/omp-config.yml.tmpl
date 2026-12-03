@@ -64,7 +64,7 @@
 {{-   $merged = setValueAtPath (list "skills" "manualSkills") ($skills.manual | sortAlpha) $merged -}}
 {{-   $merged = setValueAtPath (list "compaction" "thresholdTokens") (fromYaml "200000") $merged -}}
 {{- /* The Broccoli advisor runs on the personal ChatGPT login, so its reviews spend no work usage. */ -}}
-{{-   $merged = setValueAtPath (list "modelRoles" "advisor") "openai-codex/gpt-6-astra" $merged -}}
+{{-   $merged = setValueAtPath (list "modelRoles" "advisor") "openai-codex/gpt-6.1-terra" $merged -}}
 {{- /* omp runs every MCP tool unasked, so each tool on a server's ask list gets a rule that asks on every call. */ -}}
 {{-   range $session := list "tech_support" "engineering" -}}
 {{-     $plugin := printf "broccoli-%s" (replace "_" "-" $session) -}}
@@ -100,11 +100,11 @@
 {{- /* These roles exist only so the model cycle keys can reach their models. */ -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "opus") "anthropic/claude-opus-5-5" $merged -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "fable") "anthropic/claude-fable-5-2" $merged -}}
-{{-   $merged = setValueAtPath (list "modelRoles" "astra") "openai-codex/gpt-6-astra" $merged -}}
-{{-   $merged = setValueAtPath (list "modelRoles" "sol") "openai-codex/gpt-6.1-sol" $merged -}}
+{{-   $merged = setValueAtPath (list "modelRoles" "astra") "openai-codex/gpt-6.2-astra" $merged -}}
+{{-   $merged = setValueAtPath (list "modelRoles" "sol") "openai-codex/gpt-6.2-sol" $merged -}}
 {{-   $merged = setValueAtPath (list "cycleOrder") (list "default" "fable" "opus" "smol" "astra" "sol") $merged -}}
 {{- /* A Claude usage limit moves the session to Codex until the limit clears. */ -}}
-{{-   $merged = setValueAtPath (list "retry" "fallbackChains") (dict "anthropic/*" (list "openai-codex/gpt-6.1-sol")) $merged -}}
+{{-   $merged = setValueAtPath (list "retry" "fallbackChains") (dict "anthropic/*" (list "openai-codex/gpt-6.2-sol")) $merged -}}
 {{- /* omp asks before each call to an extension's tool, so each tool on an extension's allow list gets a rule that lets it run. */ -}}
 {{-   range .plugins.harnesses.omp.extensions -}}
 {{-     range get . "allow" | default list -}}
@@ -117,7 +117,7 @@
 {{-   end -}}
 {{- end -}}
 {{- /* The reviewer runs on the slow role, so a different model family than the one that wrote the change reads the diff. */ -}}
-{{- $merged = setValueAtPath (list "modelRoles" "slow") "openai-codex/gpt-6.1-sol:high" $merged -}}
+{{- $merged = setValueAtPath (list "modelRoles" "slow") "openai-codex/gpt-6.2-sol:high" $merged -}}
 
 {{- /* A no-op apply emits the live file unchanged, since toYaml reorders every key. */ -}}
 {{- /* The check uses a fresh parse because setValueAtPath mutates the map it gets. */ -}}
