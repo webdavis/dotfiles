@@ -117,7 +117,7 @@
 {{-   end -}}
 {{- end -}}
 {{- /* The reviewer runs on the slow role, so a different model family than the one that wrote the change reads the diff. */ -}}
-{{- $merged = setValueAtPath (list "modelRoles" "slow") "openai-codex/gpt-6.1-sol:high" $merged -}}
+{{- $merged = setValueAtPath (list "modelRoles" "slow") "openai-codex/gpt-6.2-sol:high" $merged -}}
 
 {{- /* A no-op apply emits the live file unchanged, since toYaml reorders every key. */ -}}
 {{- /* The check uses a fresh parse because setValueAtPath mutates the map it gets. */ -}}
