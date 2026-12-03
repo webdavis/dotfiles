@@ -1,0 +1,10 @@
+{{- $entry := "supabase_broccoli_database" -}}
+{{- $fields := list -}}
+{{- range list "pghost" "pgport" "UserName" "Password" -}}
+{{-   $value := includeTemplate "secret.tmpl" (list $entry .) -}}
+{{-   if not $value -}}
+{{-     fail (printf "vault entry %q has an empty %s, so psql cannot log in" $entry .) -}}
+{{-   end -}}
+{{-   $fields = append $fields ($value | replace "\\" "\\\\" | replace ":" "\\:") -}}
+{{- end -}}
+{{ index $fields 0 }}:{{ index $fields 1 }}:postgres:{{ index $fields 2 }}:{{ index $fields 3 }}

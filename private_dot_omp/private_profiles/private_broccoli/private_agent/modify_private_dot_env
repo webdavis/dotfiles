@@ -1,0 +1,12 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- $entry := "supabase_broccoli_database" -}}
+{{- $kept := regexReplaceAll "(?m)^PG(HOST|PORT|DATABASE|USER|PASSFILE)=.*\n?" .chezmoi.stdin "" -}}
+{{- if and $kept (not (hasSuffix "\n" $kept)) -}}
+{{-   $kept = print $kept "\n" -}}
+{{- end -}}
+{{ $kept -}}
+PGHOST={{ includeTemplate "secret.tmpl" (list $entry "pghost") }}
+PGPORT={{ includeTemplate "secret.tmpl" (list $entry "pgport") }}
+PGDATABASE=postgres
+PGUSER={{ includeTemplate "secret.tmpl" (list $entry "UserName") }}
+PGPASSFILE={{ .chezmoi.homeDir }}/.omp/profiles/broccoli/agent/pgpass
