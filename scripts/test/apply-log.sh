@@ -50,6 +50,7 @@ readonly indented_installer_errors=$'verify FAILED, 2 problem(s):\n  PermitRootL
 readonly diff_of_a_secret_file=$'diff --git a/.env b/.env\nindex 111..222 100600\n--- a/.env\n+++ b/.env\n@@ -1,3 +1,3 @@ NEIGHBOUR_KEY=leaked\n TOKEN_A=keep\n-TOKEN_B=old\n+TOKEN_B=new\n TOKEN_C=keep'
 readonly diff_removing_a_line_that_looks_like_a_file_header=$'--- a/notes\n+++ b/notes\n@@ -1,2 +1 @@\n--- a secret rule\n kept'
 readonly one_line_diff_whose_header_gives_no_counts=$'--- a/.env\n+++ b/.env\n@@ -1 +1 @@\n-TOKEN=old\n+TOKEN=new\ndone'
+readonly prompt_the_terminal_redrew_then_erased=$'age\r\n\rUnlock vault: \033[7mp\033[0massword\033[K\rUnlock vault: \033[7mp\033[0massword\033[K\r\033[2K\r\r\ngpg\r'
 
 expect 'indented output outside a diff is kept' \
   "$(log_of_an_apply_that_prints "$indented_installer_errors")" \
@@ -74,6 +75,10 @@ expect 'a removed line that looks like a file header is withheld' \
 expect 'a one-line change, whose header leaves out the counts, is withheld' \
   "$(log_of_an_apply_that_prints "$one_line_diff_whose_header_gives_no_counts" | tail -3)" \
   $'@@ -1 +1 @@\n    [2 content line(s) withheld]\ndone'
+
+expect 'a prompt the terminal redrew is logged once' \
+  "$(log_of_an_apply_that_prints "$prompt_the_terminal_redrew_then_erased")" \
+  $'age\nUnlock vault: password\ngpg'
 
 rm -rf "$scratch_folder"
 ((failures == 0))
