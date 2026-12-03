@@ -31,7 +31,7 @@
 
 {{- $merged = setValueAtPath (list "startup" "checkUpdate") true $merged -}}
 
-{{- $merged = setValueAtPath (list "symbolPreset") "nerd" $merged -}}
+{{- $merged = setValueAtPath (list "symbolPreset") "unicode" $merged -}}
 {{- $merged = setValueAtPath (list "tui" "vimMode") true $merged -}}
 {{- /* Reasoning and tool calls stay hidden until their toggle key shows them, and no stats row follows a reply. */ -}}
 {{- $merged = setValueAtPath (list "hideThinkingBlock") true $merged -}}
