@@ -64,7 +64,7 @@
 {{-   $merged = setValueAtPath (list "skills" "manualSkills") ($skills.manual | sortAlpha) $merged -}}
 {{-   $merged = setValueAtPath (list "compaction" "thresholdTokens") (fromYaml "200000") $merged -}}
 {{- /* The Broccoli advisor runs on the personal ChatGPT login, so its reviews spend no work usage. */ -}}
-{{-   $merged = setValueAtPath (list "modelRoles" "advisor") "openai-codex/gpt-6-astra" $merged -}}
+{{-   $merged = setValueAtPath (list "modelRoles" "advisor") "openai-codex/gpt-6.1-terra" $merged -}}
 {{- /* omp runs every MCP tool unasked, so each tool on a server's ask list gets a rule that asks on every call. */ -}}
 {{-   range $session := list "tech_support" "engineering" -}}
 {{-     $plugin := printf "broccoli-%s" (replace "_" "-" $session) -}}
