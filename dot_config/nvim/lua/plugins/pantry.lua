@@ -11,6 +11,7 @@ return {
     messages = { keys = { ["<leader>nh"] = "history" } },
     linelimit = {},
     focus = {},
+    ["sticky-context"] = { heights = { json = 6, yaml = 6 } },
     autosave = {
       mode = "off",
       skip = {
