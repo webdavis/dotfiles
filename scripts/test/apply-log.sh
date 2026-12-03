@@ -6,6 +6,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly REPO_ROOT
 readonly apply_logged="$REPO_ROOT/scripts/chezmoi-apply-logged.sh"
 readonly apply_hook="$REPO_ROOT/.record-apply-completed.sh"
+readonly print_lib="$REPO_ROOT/.chezmoitemplates/cli-print-style-lib.sh.tmpl"
 
 scratch_folder="$(mktemp -d)"
 readonly scratch_folder
@@ -64,6 +65,49 @@ result_of_an_apply_that_runs_its_hook() {
   tail -1 "$case_folder/logs/latest.apply.log"
 }
 
+install_chezmoi_stand_in_that_reports_a_section() {
+  local case_folder=$1
+  mkdir "$case_folder/bin"
+  printf '#!/bin/sh\nREPORT_LIB_PLAIN=1 bash -c '\''source "%s"; report_section age "encryption key"'\''\n' "$print_lib" >"$case_folder/bin/chezmoi"
+  chmod +x "$case_folder/bin/chezmoi"
+}
+
+header_the_log_holds_for_a_step() {
+  local case_folder
+  case_folder="$(mktemp -d "$scratch_folder/case.XXXXXX")"
+  install_chezmoi_stand_in_that_reports_a_section "$case_folder"
+  run_logged_apply_with_stand_in "$case_folder"
+  lines_between_header_and_footer "$case_folder/logs/latest.apply.log" | grep '^age' | sed -E 's/[0-9]+s\]/Ns]/'
+}
+
+header_printed_with_the_start_time() {
+  local started_at=$1
+  # shellcheck disable=SC2016
+  CHEZMOI_APPLY_STARTED_AT="$started_at" REPORT_LIB_PLAIN=1 bash -c 'source "$1"; report_section age "encryption key"' _ "$print_lib" | grep '^age' | sed -E 's/[0-9]+s\]/Ns]/'
+}
+
+header_printed_without_a_start_time() {
+  # shellcheck disable=SC2016
+  env -u CHEZMOI_APPLY_STARTED_AT REPORT_LIB_PLAIN=1 bash -c 'source "$1"; report_section age "encryption key"' _ "$print_lib" | grep '^age'
+}
+
+readonly steps_with_times=$'age ── key [at 0s]\nnvim ── plugins [at 2s]\ngpg ── sign [at 12s]'
+
+step_names_in_the_slowest_steps_table_of_the_log() {
+  local case_folder
+  case_folder="$(mktemp -d "$scratch_folder/case.XXXXXX")"
+  install_chezmoi_stand_in_that_prints "$case_folder" "$steps_with_times"
+  run_logged_apply_with_stand_in "$case_folder"
+  sed -n '/^Slowest steps$/,/^finished: /p' "$case_folder/logs/latest.apply.log" | grep '█' | sed -E 's/^ *[0-9]+s[ █]*[0-9]+% +//' | tr -s ' '
+}
+
+terminal_text_after_an_apply_with_timed_steps() {
+  local case_folder
+  case_folder="$(mktemp -d "$scratch_folder/case.XXXXXX")"
+  install_chezmoi_stand_in_that_prints "$case_folder" "$steps_with_times"
+  CHEZMOI_APPLY_LOG_DIR="$case_folder/logs" PATH="$case_folder/bin:$PATH" "$apply_logged" 2>&1 >/dev/null </dev/null
+}
+
 readonly indented_installer_errors=$'verify FAILED, 2 problem(s):\n  PermitRootLogin is yes\n  - PasswordAuthentication is yes\n+ a line that starts with a plus'
 readonly diff_of_a_secret_file=$'diff --git a/.env b/.env\nindex 111..222 100600\n--- a/.env\n+++ b/.env\n@@ -1,3 +1,3 @@ NEIGHBOUR_KEY=leaked\n TOKEN_A=keep\n-TOKEN_B=old\n+TOKEN_B=new\n TOKEN_C=keep'
 readonly diff_removing_a_line_that_looks_like_a_file_header=$'--- a/notes\n+++ b/notes\n@@ -1,2 +1 @@\n--- a secret rule\n kept'
@@ -105,6 +149,30 @@ expect 'an apply that exits 0 without running its hook is logged as failed' \
 expect 'an apply that runs its hook is logged as OK' \
   "$(result_of_an_apply_that_runs_its_hook)" \
   'result:     OK'
+
+expect 'a step header in the log shows the seconds since the apply began' \
+  "$(header_the_log_holds_for_a_step)" \
+  'age ── encryption key [at Ns]'
+
+expect 'a step header shows the seconds since the start time it was given' \
+  "$(header_printed_with_the_start_time "$(($(date +%s) - 100))")" \
+  'age ── encryption key [at Ns]'
+
+expect 'a step header has no time when nothing gave a start time' \
+  "$(header_printed_without_a_start_time)" \
+  'age ── encryption key'
+
+expect 'the slowest steps table lists the step that took longest first' \
+  "$(step_names_in_the_slowest_steps_table_of_the_log)" \
+  $'nvim plugins\nage key'
+
+expect 'no table is logged when no step header has a time' \
+  "$(log_of_an_apply_that_prints "$indented_installer_errors" | grep -c 'Slowest steps')" \
+  '0'
+
+expect 'the slowest steps table also prints when the apply ends' \
+  "$(terminal_text_after_an_apply_with_timed_steps | grep -c 'Slowest steps')" \
+  '1'
 
 rm -rf "$scratch_folder"
 ((failures == 0))
