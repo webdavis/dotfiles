@@ -6,70 +6,72 @@
 
 [![CI](https://github.com/webdavis/dotfiles/actions/workflows/ci.yml/badge.svg)](https://github.com/webdavis/dotfiles/actions/workflows/ci.yml)
 
-This repository contains the settings/configs for my computers, managed using [Chezmoi](https://www.chezmoi.io/).
+This repository contains the settings for the computers of Webdavis. [chezmoi](https://www.chezmoi.io/) manages the
+settings.
 
 <!-- table-of-contents GFM -->
 
 - [Prerequisites](#prerequisites)
 - [Setup](#setup)
-- [Managing Files Using Chezmoi](#managing-files-using-chezmoi)
+- [Managing Files Using chezmoi](#managing-files-using-chezmoi)
 - [Keys](#keys)
 - [Development Environment](#development-environment)
-  - [Install](#install)
   - [Commands](#commands)
 
 <!-- table-of-contents -->
 
 ## Prerequisites
 
-Install the Xcode Command Line Tools:
+Do these tasks before you set up the dotfiles.
 
-```bash
-xcode-select --install
-```
+1. Install the Xcode Command Line Tools:
 
-The command returns at once and opens an installer window. Once that window says the software was installed, install
-[Homebrew](https://brew.sh); the second line lets this terminal find `brew`:
+   ```bash
+   xcode-select --install
+   ```
 
-```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-eval "$(/opt/homebrew/bin/brew shellenv)"
-```
+   The command opens an installer window and returns immediately. Do not continue until the window shows that the
+   installation is complete.
 
-I use Chezmoi's [`keepassxc-cli`](https://www.chezmoi.io/user-guide/password-managers/keepassxc/) password manager to
-manage my dotfile secrets, which means this project requires [KeePassXC](https://keepassxc.org/):
+2. Install [Homebrew](https://brew.sh). The second line lets this terminal find `brew`:
 
-```bash
-brew install --cask keepassxc
-```
+   ```bash
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   eval "$(/opt/homebrew/bin/brew shellenv)"
+   ```
+
+3. Install [KeePassXC](https://keepassxc.org/). chezmoi uses its
+   [`keepassxc-cli`](https://www.chezmoi.io/user-guide/password-managers/keepassxc/) support to read the secrets of
+   these dotfiles:
+
+   ```bash
+   brew install --cask keepassxc
+   ```
 
 ## Setup
 
-To use these dotfiles on your system:
+To use these dotfiles on your system, do these steps:
 
-1. **Install Chezmoi**
-
-   Follow the instructions for your platform: [https://www.chezmoi.io/install/](https://www.chezmoi.io/install/)
-
-   `macOS` example:
+1. Install chezmoi. For instructions, refer to [https://www.chezmoi.io/install/](https://www.chezmoi.io/install/). On
+   macOS, enter:
 
    ```bash
    brew install chezmoi
    ```
 
-2. **Initialize this setup**
+2. Initialize and apply the dotfiles:
 
    ```bash
    chezmoi init --apply webdavis
    ```
 
-   This initializes and applies the dotfiles, including the configured agent skills and harness links. It asks once
-   which machine this is (`dresden` or `raith`) and names the Mac to match. To answer up front, add
-   `--promptChoice "Which machine is this?=raith"`.
+This command also applies the agent skills and the harness links that this repository sets. chezmoi asks which machine
+this is: `dresden` or `raith`. Then it sets the name of the Mac to agree with your answer. To give the answer in the
+command, add `--promptChoice "Which machine is this?=raith"`.
 
-## Managing Files Using Chezmoi
+## Managing Files Using chezmoi
 
-These are the bread and butter:
+These commands are the ones that you use most:
 
 ```bash
 $ chezmoi status
@@ -77,14 +79,14 @@ $ chezmoi diff
 $ chezmoi apply
 ```
 
-Add files like so:
+To add a file, enter:
 
 ```bash
 chezmoi add <FILE>
 ```
 
-Chezmoi supports templating using Golang [text/templates](https://pkg.go.dev/text/template). Always edit template files
-using this abstraction:
+chezmoi supports templates that use the Go [text/template](https://pkg.go.dev/text/template) package. To edit a template
+file, always enter:
 
 ```bash
 chezmoi edit <FILE>
@@ -92,22 +94,22 @@ chezmoi edit <FILE>
 
 ## Keys
 
-Every shell key binding is a row in one table, [`dot_config/chord/bindings.toml`](./dot_config/chord/bindings.toml).
-`chord list --table ~/.config/chord/bindings.toml` prints the table: key, group, description and action. Add
-`--group git` to print one group.
+Each shell key binding is one row in one table, [`dot_config/chord/bindings.toml`](./dot_config/chord/bindings.toml). To
+print the table, enter `chord list --table ~/.config/chord/bindings.toml`. The table shows the key, the group, the
+description, and the action of each binding. To print one group, add `--group git`.
 
 ## Development Environment
 
 ### Commands
 
-Run the formatter and lint checks with:
+Use these commands to format and test the repository:
 
 ```bash
-just l       # format files
-just L       # check for formatting drift
-just s       # run ShellCheck
-just test
-just ship
+just lint       # format the files and run the linters
+just lint-gate  # fail if a file needs formatting
+just test       # run all tests
+just ship       # run the checks that CI runs, before you open a pull request
 ```
 
-See the [`justfile`](./justfile) for the complete command list.
+Each of these commands has a one-letter alias: `l`, `g`, `t`, and `s`. For all of the commands, refer to the
+[`justfile`](./justfile).
