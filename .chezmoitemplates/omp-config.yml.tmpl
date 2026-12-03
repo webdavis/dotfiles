@@ -93,6 +93,8 @@
 {{-   $merged = setValueAtPath (list "skills" "manualSkills") (concat $derived.on_demand_claude $derived.on_demand_omp | uniq | sortAlpha) $merged -}}
 {{-   $merged = setValueAtPath (list "compaction" "thresholdTokens") (fromYaml "500000") $merged -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "default") "anthropic/claude-fable-5-2" $merged -}}
+{{- /* Plan mode thinks harder than the default turn does. */ -}}
+{{-   $merged = setValueAtPath (list "modelRoles" "plan") "anthropic/claude-fable-5-2:xhigh" $merged -}}
 {{- /* Scouts, mechanical subagents and background jobs run on the smol role. */ -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "smol") "anthropic/claude-sonnet-5-5" $merged -}}
 {{- /* These roles exist only so the model cycle keys can reach their models. */ -}}
