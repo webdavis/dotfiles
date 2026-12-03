@@ -8,7 +8,7 @@ return {
     rsi = {},
     jumps = {},
     markdown = {},
-    messages = {},
+    messages = { keys = { ["<leader>nh"] = "history" } },
     linelimit = {},
     focus = {},
     autosave = {
