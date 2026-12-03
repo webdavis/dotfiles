@@ -3,6 +3,12 @@
 - Delete with `trash`, never `rm`.
 - Change only what the task asks for. Report other changes worth making, such as docs, instead of making them.
 
+## Replies
+
+- Keep replies as short as the content allows, and no shorter. Everything the owner needs to decide or act on stays; everything else goes.
+- Lead with the answer. Skip recaps of what the owner already knows. Keep a caveat or an unchecked item only when it would change what the owner does.
+- Put long findings in a file, and say in one line where.
+
 ## Code
 
 - Code is self-documenting. A comment is the last resort.
