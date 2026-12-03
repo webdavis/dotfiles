@@ -143,4 +143,5 @@ Follow the steps under "Command line Tool or App" and "Agent Skills and Plugins"
 
 ## Applying Changes
 
+- Only the owner starts a whole-repo apply, which is `just apply` or `chezmoi apply` with no file named. It asks for the vault password, so when a change needs one, ask the owner to run `just apply`.
 - After the owner runs `just apply`, read `~/.local/state/chezmoi-apply/latest.apply.log`.
