@@ -46,6 +46,14 @@ log_of_an_apply_that_prints() {
   lines_between_header_and_footer "$case_folder/logs/latest.apply.log"
 }
 
+last_log_lines_of_an_apply_that_exits_0_without_running_its_hook() {
+  local case_folder
+  case_folder="$(mktemp -d "$scratch_folder/case.XXXXXX")"
+  install_chezmoi_stand_in_that_prints "$case_folder" 'Unlock vault: '
+  run_logged_apply_with_stand_in "$case_folder"
+  tail -3 "$case_folder/logs/latest.apply.log"
+}
+
 readonly indented_installer_errors=$'verify FAILED, 2 problem(s):\n  PermitRootLogin is yes\n  - PasswordAuthentication is yes\n+ a line that starts with a plus'
 readonly diff_of_a_secret_file=$'diff --git a/.env b/.env\nindex 111..222 100600\n--- a/.env\n+++ b/.env\n@@ -1,3 +1,3 @@ NEIGHBOUR_KEY=leaked\n TOKEN_A=keep\n-TOKEN_B=old\n+TOKEN_B=new\n TOKEN_C=keep'
 readonly diff_removing_a_line_that_looks_like_a_file_header=$'--- a/notes\n+++ b/notes\n@@ -1,2 +1 @@\n--- a secret rule\n kept'
@@ -79,6 +87,10 @@ expect 'a one-line change, whose header leaves out the counts, is withheld' \
 expect 'a prompt the terminal redrew is logged once' \
   "$(log_of_an_apply_that_prints "$prompt_the_terminal_redrew_then_erased")" \
   $'age\nUnlock vault: password\ngpg'
+
+expect 'an apply that exits 0 without running its hook is logged as failed' \
+  "$(last_log_lines_of_an_apply_that_exits_0_without_running_its_hook)" \
+  $'exit_code:  1\nresult:     FAILED\nreason:     chezmoi exited 0 without running its apply hook: a prompt was cancelled, or chezmoi init has not yet added the hook to the config'
 
 rm -rf "$scratch_folder"
 ((failures == 0))

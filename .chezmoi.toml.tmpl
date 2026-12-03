@@ -26,6 +26,9 @@ workingTree = "/Users/stephen/workspaces/Ivy/webdavis/dotfiles"
 [hooks.read-source-state.pre]
   command = "{{ .chezmoi.sourceDir }}/.install-password-manager.sh"
 
+[hooks.apply.post]
+  command = "{{ .chezmoi.sourceDir }}/.record-apply-completed.sh"
+
 [data]
   # `chezmoi init` asks for this once.
   # --promptChoice "Which machine is this?=raith" answers it up front.
