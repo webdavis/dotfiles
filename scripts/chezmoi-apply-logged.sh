@@ -7,13 +7,16 @@ repo_root="$(cd -- "${BASH_SOURCE[0]%/*}/.." && pwd)"
 timestamp="$(date -u +"%Y-%m-%dT%H-%M-%SZ")"
 log="$log_folder/$timestamp.apply.log"
 latest_log_link="$log_folder/latest.apply.log"
+apply_completed_file="$log_folder/.$timestamp.apply-completed"
 
 readonly diff_block_header_regex='^@@ -[0-9]+(,([0-9]+))? \+[0-9]+(,([0-9]+))? @@'
 readonly remove_terminal_escape_code_regex=$'\033\\[[0-9;?]*[a-zA-Z]'
-readonly remove_carriage_return_regex=$'\r'
+readonly blank_redraws_at_line_end_regex=$'(\r[[:space:]]*)+$'
+readonly redraws_the_terminal_overwrote_regex=$'.*\r'
 
 chezmoi_apply_output_temp_file=""
 apply_status=0
+failure_reason=""
 old_lines_left_in_diff_block=0
 new_lines_left_in_diff_block=0
 redacted_line_count=0
@@ -32,7 +35,15 @@ create_chezmoi_apply_output_temp_file() {
 }
 
 guarantee_temp_file_is_deleted_on_exit() {
-  trap 'rm -f "$chezmoi_apply_output_temp_file"' EXIT INT TERM
+  trap 'rm -f "$chezmoi_apply_output_temp_file" "$apply_completed_file"' EXIT INT TERM
+}
+
+tell_the_apply_hook_where_to_record_completion() {
+  export CHEZMOI_APPLY_COMPLETED_FILE="$apply_completed_file"
+}
+
+check_apply_completed() {
+  [[ -e $apply_completed_file ]]
 }
 
 write_to_log() {
@@ -169,7 +180,7 @@ redact_line() {
 }
 
 filter_terminal_escape_codes_from_output() {
-  sed -E "s/$remove_terminal_escape_code_regex//g; s/$remove_carriage_return_regex//g" "$chezmoi_apply_output_temp_file"
+  sed -E "s/$remove_terminal_escape_code_regex//g; s/$blank_redraws_at_line_end_regex//; s/$redraws_the_terminal_overwrote_regex//" "$chezmoi_apply_output_temp_file"
 }
 
 verify_last_line_gets_logged() {
@@ -197,6 +208,16 @@ write_log_footer() {
   else
     write_to_log "result:     FAILED"
   fi
+  if [[ -n $failure_reason ]]; then
+    write_to_log "reason:     $failure_reason"
+  fi
+}
+
+fail_an_apply_that_stopped_early() {
+  if check_apply_succeeded && ! check_apply_completed; then
+    apply_status=1
+    failure_reason="chezmoi exited 0 without running its apply hook: a prompt was cancelled, or chezmoi init has not yet added the hook to the config"
+  fi
 }
 
 point_latest_log_link_at_this_log() {
@@ -213,8 +234,10 @@ main() {
   create_chezmoi_apply_output_temp_file
   guarantee_temp_file_is_deleted_on_exit
 
+  tell_the_apply_hook_where_to_record_completion
   write_log_header
   run_apply_and_capture_its_output
+  fail_an_apply_that_stopped_early
   write_redacted_log
   write_log_footer
 
