@@ -19,7 +19,7 @@ composer:
 display:
   pinnedAgents: collapsed
   shellVisualization: true
-  shimmer: kitt
+  shimmer: classic
   smoothStreaming: true
   subagentLivePreview: true
 edit:
@@ -89,7 +89,7 @@ tui:
   completeScrollback: false
   hyperlinks: always
   imeSafeCursor: true
-  textSizing: false
+  textSizing: true
   tight: false
   titleState: true
   vimModeDisplay: text
