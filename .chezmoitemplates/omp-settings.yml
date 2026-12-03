@@ -8,6 +8,7 @@ btw:
   inject: true
 collab:
   displayName: webdavis
+colorBlindMode: true
 compaction:
   handoffSaveToDisk: true
   thresholdPercent: 60
@@ -33,6 +34,7 @@ live:
 mcp:
   renderMarkdownResults: true
 omitThinking: false
+personality: pragmatic
 power:
   sleepPrevention: system
 providers:
@@ -95,3 +97,5 @@ tui:
   vimModeDisplay: text
 update:
   auto: true
+worktree:
+  base: ~/workspaces/.worktrees
