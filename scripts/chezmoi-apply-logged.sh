@@ -13,6 +13,8 @@ readonly diff_block_header_regex='^@@ -[0-9]+(,([0-9]+))? \+[0-9]+(,([0-9]+))? @
 readonly remove_terminal_escape_code_regex=$'\033\\[[0-9;?]*[a-zA-Z]'
 readonly blank_redraws_at_line_end_regex=$'(\r[[:space:]]*)+$'
 readonly redraws_the_terminal_overwrote_regex=$'.*\r'
+readonly slowest_steps_to_show=5
+readonly slowest_steps_bar_width=24
 
 chezmoi_apply_output_temp_file=""
 apply_status=0
@@ -20,6 +22,9 @@ failure_reason=""
 old_lines_left_in_diff_block=0
 new_lines_left_in_diff_block=0
 redacted_line_count=0
+apply_started_at=0
+apply_seconds=0
+slowest_steps_table=""
 
 create_owner_only_log_folder() {
   mkdir -p "$log_folder"
@@ -213,6 +218,85 @@ write_log_footer() {
   fi
 }
 
+tell_the_steps_when_the_apply_began() {
+  apply_started_at="$(date +%s)"
+  export CHEZMOI_APPLY_STARTED_AT="$apply_started_at"
+}
+
+record_how_long_the_apply_took() {
+  apply_seconds=$(($(date +%s) - apply_started_at))
+}
+
+# Each step header ends in "[at Ns]". A step lasts until the next header, and the last one until the apply ended.
+# The argument is "color" for the terminal and anything else for the log.
+print_slowest_steps_table() {
+  filter_terminal_escape_codes_from_output | awk \
+    -v style="$1" -v total="$apply_seconds" -v show="$slowest_steps_to_show" -v width="$slowest_steps_bar_width" '
+    function paint(code, text) {
+      return style == "color" ? "\033[" code "m" text "\033[0m" : text
+    }
+    function repeat(text, count,    out, i) {
+      for (i = 0; i < count; i++) out = out text
+      return out
+    }
+    function add(duration, tool, context) {
+      rows++
+      lasted[rows] = duration < 0 ? 0 : duration
+      tools[rows] = tool
+      contexts[rows] = context
+      in_all += lasted[rows]
+    }
+    match($0, / \[at [0-9]+s\]$/) {
+      steps++
+      began[steps] = substr($0, RSTART + 5, RLENGTH - 7) + 0
+      label = substr($0, 1, RSTART - 1)
+      separator = " ── "
+      cut = index(label, separator)
+      seen_tool[steps] = cut ? substr(label, 1, cut - 1) : label
+      seen_context[steps] = cut ? substr(label, cut + length(separator)) : ""
+      next
+    }
+    END {
+      if (steps == 0) exit
+      add(began[1], "startup", "templates and the vault")
+      for (i = 1; i <= steps; i++) add((i < steps ? began[i + 1] : total) - began[i], seen_tool[i], seen_context[i])
+      for (i = 1; i < rows; i++) {
+        longest = i
+        for (j = i + 1; j <= rows; j++) if (lasted[j] > lasted[longest]) longest = j
+        swap = lasted[i]; lasted[i] = lasted[longest]; lasted[longest] = swap
+        swap = tools[i]; tools[i] = tools[longest]; tools[longest] = swap
+        swap = contexts[i]; contexts[i] = contexts[longest]; contexts[longest] = swap
+      }
+      if (lasted[1] < 1) exit
+      for (i = 1; i <= rows && shown < show && lasted[i] >= 1; i++) {
+        shown++
+        if (length(tools[i]) > name_width) name_width = length(tools[i])
+      }
+      print paint("1;38;5;212", "Slowest steps")
+      for (i = 1; i <= shown; i++) {
+        cells = int(lasted[i] * width / lasted[1] + 0.5)
+        if (cells < 1) cells = 1
+        printf "  %s  %s%s  %s  %s  %s\n", \
+          paint("1", sprintf("%3ds", lasted[i])), \
+          paint("38;5;212", repeat("█", cells)), repeat(" ", width - cells), \
+          paint("2", sprintf("%3d%%", int(lasted[i] * 100 / in_all + 0.5))), \
+          paint("1", tools[i] repeat(" ", name_width - length(tools[i]))), \
+          paint("2", contexts[i])
+      }
+      printf "  %s  %s\n", paint("2", sprintf("%3ds", in_all)), paint("2", "in all")
+    }'
+}
+
+build_slowest_steps_table() {
+  slowest_steps_table="$(print_slowest_steps_table plain)"
+}
+
+write_slowest_steps_to_log() {
+  [[ -n $slowest_steps_table ]] || return 0
+  write_to_log ""
+  write_to_log "$slowest_steps_table"
+}
+
 fail_an_apply_that_stopped_early() {
   if check_apply_succeeded && ! check_apply_completed; then
     apply_status=1
@@ -224,7 +308,15 @@ point_latest_log_link_at_this_log() {
   ln -sfn "$log" "$latest_log_link"
 }
 
+print_slowest_steps_to_the_terminal() {
+  [[ -n $slowest_steps_table ]] || return 0
+  local style=plain
+  [[ -t 2 && -z ${NO_COLOR:-} ]] && style=color
+  printf '\n%s\n' "$(print_slowest_steps_table "$style")" >&2
+}
+
 tell_the_user_where_the_log_is() {
+  print_slowest_steps_to_the_terminal
   printf '\napply exit %d, log: %s\n' "$apply_status" "$latest_log_link" >&2
 }
 
@@ -235,10 +327,14 @@ main() {
   guarantee_temp_file_is_deleted_on_exit
 
   tell_the_apply_hook_where_to_record_completion
+  tell_the_steps_when_the_apply_began
   write_log_header
   run_apply_and_capture_its_output
+  record_how_long_the_apply_took
   fail_an_apply_that_stopped_early
   write_redacted_log
+  build_slowest_steps_table
+  write_slowest_steps_to_log
   write_log_footer
 
   point_latest_log_link_at_this_log
