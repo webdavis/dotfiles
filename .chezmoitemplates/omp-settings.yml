@@ -2,7 +2,10 @@ autolearn:
   enabled: false
 bash:
   allowCompoundCommands: true
+  autoBackground:
+    enabled: true
 browser:
+  headless: false
   tern: true
 btw:
   inject: true
@@ -15,6 +18,7 @@ compaction:
 composer:
   predictionAlternatives: true
   predictions: true
+  providerIcon: true
   shape: band
   tokenRate: true
 display:
@@ -23,6 +27,7 @@ display:
   shimmer: classic
   smoothStreaming: true
   subagentLivePreview: true
+  toolActivity: hidden
 edit:
   mode: hashline
 eval:
@@ -34,6 +39,8 @@ live:
 mcp:
   renderMarkdownResults: true
 omitThinking: false
+paste:
+  largeMenuThreshold: 100
 personality: pragmatic
 power:
   sleepPrevention: system
@@ -46,6 +53,7 @@ read:
   renderMarkdown: true
   summarize:
     prose: false
+  toolResultPreview: false
 readLineNumbers: true
 retry:
   fallbackOn: usage-limit
@@ -61,12 +69,15 @@ spelling:
 spotlight:
   experiment:
     enabled: false
+ssh:
+  multiplexing: true
 startup:
   quiet: true
   showSplash: false
 statusLine:
   compactThinkingLevel: false
   preset: default
+  separator: powerline
   sessionAccent: true
   showHookStatus: true
   transparent: false
@@ -87,10 +98,14 @@ tts:
   localVoice: harper
 tui:
   autoGraph: auto
+  codeFrame: true
   codexResetFireworks: true
   completeScrollback: false
+  fullscreenMouse: false
   hyperlinks: always
   imeSafeCursor: true
+  mouse: false
+  showLinkUrl: true
   textSizing: true
   tight: false
   titleState: true
