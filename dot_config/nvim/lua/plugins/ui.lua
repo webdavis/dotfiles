@@ -53,18 +53,11 @@ return {
         overseer = true,
         notify = true,
         snacks = { enabled = true, indent_scope_color = "lavender" },
-        treesitter_context = true,
         which_key = true,
       },
       dim_inactive = { enabled = true, shade = "light", percentage = 0.35 },
-      -- The treesitter-context header pinned to the top of the window gets its own background and a
-      -- lavender line under it, so it reads as a header rather than as the first lines of the file.
       custom_highlights = function(colors)
         return {
-          TreesitterContext = { bg = colors.surface0 },
-          TreesitterContextLineNumber = { fg = colors.lavender, bg = colors.surface0 },
-          TreesitterContextBottom = { underline = true, sp = colors.lavender },
-          TreesitterContextLineNumberBottom = { fg = colors.lavender, underline = true, sp = colors.lavender },
           -- The tabline's other files and tabs sit on a raised tab, apart from the bar behind them.
           TabLine = { fg = colors.text, bg = colors.surface0 },
         }
