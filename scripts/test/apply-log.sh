@@ -125,6 +125,29 @@ colored_terminal_text_after_an_apply_with_timed_steps() {
   script -q /dev/null env -u NO_COLOR CHEZMOI_APPLY_LOG_DIR="$case_folder/logs" PATH="$case_folder/bin:$PATH" "$apply_logged" </dev/null
 }
 
+readonly steps_with_a_password_wait=$'age ── key [at 0s]\nwaited 8s for the password\nnvim ── plugins [at 10s]\ngpg ── sign [at 15s]'
+readonly sudo_session_lib="$REPO_ROOT/.chezmoitemplates/sudo-session.sh.tmpl"
+
+slowest_steps_table_of_the_log_for_an_apply_that_prints() {
+  local case_folder
+  case_folder="$(mktemp -d "$scratch_folder/case.XXXXXX")"
+  install_chezmoi_stand_in_that_prints "$case_folder" "$1"
+  run_logged_apply_with_stand_in "$case_folder"
+  sed -n '/^Slowest steps$/,/^finished: /p' "$case_folder/logs/latest.apply.log"
+}
+
+step_names_in_the_table_after_a_password_wait() {
+  slowest_steps_table_of_the_log_for_an_apply_that_prints "$steps_with_a_password_wait" | grep '▬' | sed -E 's/^ *[0-9]+s[ ▬]*[0-9]+% +//' | tr -s ' '
+}
+
+password_wait_line_of_the_table() {
+  slowest_steps_table_of_the_log_for_an_apply_that_prints "$1" | grep 'password prompt' | sed -E 's/^ +//'
+}
+
+what_authenticating_sudo_prints_when_sudo_takes() {
+  bash -c 'source "$1"; delay=$2; sudo() { sleep "$delay"; }; keep_sudo_ticket_fresh_until_the_apply_ends() { :; }; authenticate_sudo_once' _ "$sudo_session_lib" "$1"
+}
+
 readonly escape=$'\033'
 
 bar_colors_found_in_the_colored_table() {
@@ -232,6 +255,26 @@ expect 'the slowest bar ends red and every bar starts green' \
 expect 'the percentage has a different color from the description' \
   "$(percentage_and_description_colors_in_the_colored_table)" \
   '38;5;109 2'
+
+expect 'a step does not count the time its password prompt waited' \
+  "$(step_names_in_the_table_after_a_password_wait)" \
+  $'nvim plugins\nage key'
+
+expect 'the table gives the time spent at the password prompt' \
+  "$(password_wait_line_of_the_table "$steps_with_a_password_wait")" \
+  '8s  at the password prompt'
+
+expect 'the table says nothing about a password prompt when no step waited' \
+  "$(password_wait_line_of_the_table "$steps_with_times")" \
+  ''
+
+expect 'authenticating sudo reports how long the password took' \
+  "$(what_authenticating_sudo_prints_when_sudo_takes 2 | sed -E 's/^waited [23]s /waited Ns /')" \
+  'waited Ns for the password'
+
+expect 'authenticating sudo is quiet when sudo answers at once' \
+  "$(what_authenticating_sudo_prints_when_sudo_takes 0)" \
+  ''
 
 rm -rf "$scratch_folder"
 ((failures == 0))
