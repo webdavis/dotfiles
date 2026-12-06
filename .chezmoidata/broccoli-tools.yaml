@@ -35,6 +35,7 @@ broccoli:
           key: "ctrl+l"
       - package: "@webdavis/omp-rex-session-start"
       - package: "@webdavis/omp-stash"
+      - package: "@webdavis/omp-quota"
     bash:
       deny:
         - "pylon *--base-url*"
