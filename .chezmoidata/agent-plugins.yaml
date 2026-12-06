@@ -80,6 +80,7 @@ plugins:
             key: "ctrl+l"
         - package: "@webdavis/omp-rex-session-start"
         - package: "@webdavis/omp-stash"
+        - package: "@webdavis/omp-quota"
       ask:
         - "mcp__workspace_mcp_batch_modify_gmail_message_labels"
         - "mcp__workspace_mcp_check_drive_file_public_access"

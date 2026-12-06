@@ -80,10 +80,12 @@ startup:
   showSplash: false
 statusLine:
   compactThinkingLevel: false
-  preset: default
+  leftSegments: [pi, vim, mode, hostname, model, status, session, path, git]
+  preset: custom
+  rightSegments: [collab, session_name, cost]
   separator: powerline
   sessionAccent: true
-  showHookStatus: true
+  showHookStatus: false
   transparent: false
 steeringMode: all
 stt:
