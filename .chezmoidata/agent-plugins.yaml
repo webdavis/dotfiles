@@ -80,6 +80,9 @@ plugins:
             key: "ctrl+l"
         - package: "@webdavis/omp-rex-session-start"
         - package: "@webdavis/omp-stash"
+          settings:
+            stashKey: "ctrl+s"
+            pickKey: "ctrl+shift+s"
         - package: "@webdavis/omp-quota"
       ask:
         - "mcp__workspace_mcp_batch_modify_gmail_message_labels"
