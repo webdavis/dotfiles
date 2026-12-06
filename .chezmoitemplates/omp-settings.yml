@@ -34,7 +34,10 @@ eval:
   autoBackground:
     enabled: true
 includeWorkspaceTree: false
+input:
+  confirmClear: confirm
 live:
+  sleepPrevention: idle
   voice: ember
 mcp:
   renderMarkdownResults: true
@@ -46,6 +49,7 @@ power:
   sleepPrevention: system
 providers:
   anthropic:
+    cacheKeepalive: true
     serverSideFallback: false
 ratchet:
   enabled: false
