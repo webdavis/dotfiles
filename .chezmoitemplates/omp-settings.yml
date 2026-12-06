@@ -80,9 +80,9 @@ startup:
   showSplash: false
 statusLine:
   compactThinkingLevel: false
-  leftSegments: [pi, vim, mode, hostname, model, session]
+  leftSegments: [pi, vim, mode, hostname, model, session, git, pr]
   preset: custom
-  rightSegments: [status, path, git, pr, subagents, collab]
+  rightSegments: [path, status, subagents, collab]
   separator: powerline
   sessionAccent: true
   showHookStatus: false
