@@ -387,6 +387,11 @@ uv_is_installed() {
   command -v uv >/dev/null 2>&1
 }
 
+# uv otherwise runs a tool on the Python macOS ships when it has installed none of its own, and that one is too old for current tools.
+require_uv_managed_python() {
+  export UV_MANAGED_PYTHON=1
+}
+
 install_uv_tool() {
   local package=$1
   uv tool install "$package"
@@ -409,6 +414,7 @@ install_uv_tool_with_plugins() {
 
 install_declared_uv_tools() {
   report_section 'uv' 'tool installs' >&2
+  require_uv_managed_python
 {{- range .packages.macos.uv }}
 {{- if kindIs "map" . }}
   install_uv_tool_with_plugins {{ .name | quote }}{{ range .with }} {{ . | quote }}{{ end }}
