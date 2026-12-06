@@ -284,7 +284,6 @@ packages:
           - mdformat-frontmatter
           - mdformat-gfm
           - mdformat-gfm-alerts
-          - mdformat-tables
       - nano-pdf
       - pymobiledevice3
       - sherlock-project
