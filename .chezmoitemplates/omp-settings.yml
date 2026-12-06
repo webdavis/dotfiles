@@ -100,6 +100,8 @@ textVerbosity: low
 theme:
   dark: titanium
   light: light
+title:
+  icons: boring
 tts:
   localVoice: harper
 tui:
