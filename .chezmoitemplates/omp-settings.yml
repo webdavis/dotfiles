@@ -82,7 +82,7 @@ statusLine:
   compactThinkingLevel: false
   leftSegments: [pi, vim, mode, hostname, model, status, session, path, git]
   preset: custom
-  rightSegments: [collab, session_name, cost]
+  rightSegments: [pr, subagents, collab]
   separator: powerline
   sessionAccent: true
   showHookStatus: false
