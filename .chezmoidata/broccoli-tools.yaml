@@ -37,7 +37,7 @@ broccoli:
       - package: "@webdavis/omp-stash"
         settings:
           stashKey: "ctrl+s"
-          pickKey: "ctrl+shift+s"
+          pickKey: "alt+s"
       - package: "@webdavis/omp-quota"
     bash:
       deny:
