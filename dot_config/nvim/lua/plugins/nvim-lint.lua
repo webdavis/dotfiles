@@ -44,6 +44,9 @@ return {
         callback = function(args)
           lint.try_lint(nil, {
             filter = function(linter)
+              if linter.name == "actionlint" then
+                return vim.b[args.buf].yamlect_type == "github.workflow"
+              end
               return args.event == "BufWritePost" or linter.name ~= "emmylua_check"
             end,
           })
