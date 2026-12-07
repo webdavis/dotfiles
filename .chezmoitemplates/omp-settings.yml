@@ -33,6 +33,8 @@ edit:
 eval:
   autoBackground:
     enabled: true
+extensionRenderers:
+  assistantText: true
 includeWorkspaceTree: false
 input:
   confirmClear: confirm
