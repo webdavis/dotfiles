@@ -12,6 +12,7 @@ return {
     linelimit = {},
     focus = {},
     ["sticky-context"] = { heights = { json = 6, yaml = 6 } },
+    yamlect = {},
     autosave = {
       mode = "off",
       skip = {
