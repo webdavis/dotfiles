@@ -91,8 +91,9 @@ return {
         replace_netrw = false,
         trash = true,
       },
+      -- Rex draws images with the kitty graphics protocol but snacks does not know its name, so it is forced.
       -- xcodebuild.nvim's previews and snapshot diffs render only when this is enabled.
-      image = { enabled = true },
+      image = { enabled = true, force = true },
       indent = { enabled = false },
       input = { enabled = true },
       -- Notifications go to ui2's message window with every other message.
