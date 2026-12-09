@@ -11,13 +11,6 @@ Source status checked on 2026-09-13.
   [#363](https://github.com/webdavis/dotfiles/pull/363) completed the configuration against its pin. UIKit/Xcode and
   Vapor workflow acceptance remains open.
 
-- [x] Configure neotest under `<leader>t`. Python and Go landed in
-  [#334](https://github.com/webdavis/dotfiles/pull/334), JavaScript/TypeScript, Lua and Swift Testing in
-  [#338](https://github.com/webdavis/dotfiles/pull/338), and the published Bash adapter in
-  [#376](https://github.com/webdavis/dotfiles/pull/376), updated in
-  [#435](https://github.com/webdavis/dotfiles/pull/435). Rust, Zig, Java and Elixir coverage remains unresolved in the
-  existing follow-ups; this checkbox covers the configured runner and listed adapters.
-
 - [x] Resolve the cspell work. [#326](https://github.com/webdavis/dotfiles/pull/326) removed its unused dependency. Both
   the codespell install entry and diagnostic source are commented out in `lua/plugins/lsp.lua`; this configuration does
   not enable either spell checker.
