@@ -69,8 +69,6 @@ return {
       "gitattributes",
       "gitcommit",
       "gitignore",
-      -- Installed up front, because neotest-golang finds Go tests with this grammar
-      -- and the bootstrap waits for this list.
       "go",
       "gpg",
       "graphql",

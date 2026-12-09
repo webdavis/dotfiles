@@ -292,14 +292,6 @@ return {
           "on_complete_dispose",
           { "unique", soft = true },
         },
-        -- neotest runs, when neotest's overseer consumer is registered.
-        default_neotest = {
-          "on_exit_set_status",
-          { "on_complete_notify", system = "unfocused" },
-          { "on_output_quickfix", items_only = true, set_diagnostics = true },
-          { "on_result_diagnostics", remove_on_restart = true },
-          "user.start_sequence",
-        },
         -- Routes a task's diagnostics to trouble.nvim instead of the quickfix.
         trouble = {
           "default",

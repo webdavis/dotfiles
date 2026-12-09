@@ -174,6 +174,9 @@ return {
       automatic_enable = { exclude = { "rust_analyzer" } },
     },
   },
+  { "mrcjkb/rustaceanvim", commit = "a968f5133b8b24f481de12f08cd79420d1ace559", ft = "rust" },
+  -- Opens the library classes that jdtls jumps to, and adds the Java commands.
+  { "mfussenegger/nvim-jdtls", commit = "6e9d953f0b82bccdb834cfde0e893f3119c22592", ft = "java" },
   {
     "WhoIsSethDaniel/mason-tool-installer.nvim",
     -- Loading this plugin loads Mason too, so these triggers keep both out of startup.

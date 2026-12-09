@@ -47,7 +47,6 @@ return {
         mini = true,
         navic = { enabled = true, custom_bg = "lualine" },
         neogit = true,
-        neotest = true,
         neotree = true,
         nvim_surround = true,
         overseer = true,
