@@ -18,7 +18,6 @@ bot_token = {{ includeTemplate "secret.tmpl" (list "discord_bot_token_pns" "Pass
 
 [plugins.log.keys]
 pns-events = {{ includeTemplate "secret.tmpl" (list "hermes_webhook_pns_events" "Password") | toToml }}
-posture-pages = {{ includeTemplate "secret.tmpl" (list "hermes_webhook_posture_pages" "Password") | toToml }}
 priority = {{ includeTemplate "secret.tmpl" (list "hermes_webhook_priority" "Password") | toToml }}
 
 [plugins.log.channels]
@@ -32,8 +31,6 @@ netpulse = {{ includeTemplate "secret.tmpl" (list "discord_channel_netpulse_dev"
 plantpulse = {{ includeTemplate "secret.tmpl" (list "discord_channel_plantpulse_dev" "Password") | toToml }}
 pns = {{ includeTemplate "secret.tmpl" (list "discord_channel_pns_dev" "Password") | toToml }}
 pns-events = {{ includeTemplate "secret.tmpl" (list "discord_channel_pns_events" "Password") | toToml }}
-posture = {{ includeTemplate "secret.tmpl" (list "discord_channel_posture_dev" "Password") | toToml }}
-posture-pages = {{ includeTemplate "secret.tmpl" (list "discord_channel_posture_pages" "Password") | toToml }}
 priority = {{ includeTemplate "secret.tmpl" (list "discord_channel_priority" "Password") | toToml }}
 scalebar = {{ includeTemplate "secret.tmpl" (list "discord_channel_scalebar_dev" "Password") | toToml }}
 uu = {{ includeTemplate "secret.tmpl" (list "discord_channel_uu_dev" "Password") | toToml }}

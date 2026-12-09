@@ -1,2 +1,6 @@
-# neotest is gone.
-.config/nvim/lua/plugins/neotest.lua
+# posture and osquery are gone.
+.config/osquery
+.config/posture
+.config/uu/scripts/posture-converge.sh
+.local/libexec/posture
+Library/LaunchAgents/com.webdavis.osquery-*.plist

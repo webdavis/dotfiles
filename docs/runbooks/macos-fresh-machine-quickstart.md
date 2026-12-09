@@ -79,12 +79,8 @@ Make the rules in the LuLu Rules window. To open the window, click the LuLu menu
 1. Make an "Allow" rule for `/usr/local/bin/tailscaled`.
 2. Enter `readlink -f ~/.hermes/hermes-agent/venv/bin/python`.
 3. Make an "Allow" rule for the path that the command shows.
-4. In `.chezmoidata/posture_controls.yaml`, set `enabled` to `true` for `lulu_extension`, `lulu_rule_tailscaled`, and
-   `lulu_rule_hermes_gateway`.
-5. Enter `just apply`.
 
-If the `lulu_rule_hermes_gateway` control sends an alert, do steps 2 and 3 again. The path changes when you upgrade
-Python.
+Make the Hermes rule again after you upgrade Python, because the path changes.
 
 Do not make an "Allow" rule for these programs, because many processes use them:
 
@@ -109,41 +105,6 @@ when one of them connects.
 
 Do not use `defaults write` to change a LuLu preference. LuLu writes its preference file from memory and removes your
 change.
-
-### SSH reload
-
-`chezmoi apply` installs the sshd configuration file, `/etc/ssh/sshd_config.d/000-ssh-hardening.conf`. It does not start
-sshd again. `posture ssh reload` starts sshd again and makes sure that SSH connects.
-
-To start sshd again on a Mac that is not near you, do these steps:
-
-1. Keep one SSH session open until a new SSH session connects.
-2. Make sure that Screen Sharing through the tailnet operates correctly.
-3. Enter `posture ssh reload`.
-4. If Remote Login is off, enter `posture ssh verify` after you set Remote Login to on.
-
-Note: If Remote Login is off, `posture ssh reload` does not start sshd.
-
-If `posture ssh reload` shows an error, or a new SSH session cannot connect, do these steps:
-
-1. Use the keyboard of the Mac, or use Screen Sharing through the tailnet.
-2. Enter `posture ssh rollback`.
-3. In System Settings > General > Sharing, set Remote Login to off.
-4. Set Remote Login to on.
-
-Note: `posture ssh rollback` removes the configuration file. Then sshd lets you connect with a password.
-
-The configuration file lets SSH connect only through the tailnet or through loopback. To make sure of this, do these
-steps on the Mac:
-
-1. Enter `ssh "$USER@$(tailscale ip -4)" true`.
-2. Make sure that the command shows no error.
-3. Enter `ssh -o BatchMode=yes "$USER@$(ipconfig getifaddr en0)" true`.
-4. Make sure that the output contains `Connection closed`.
-
-If a phone Shortcut uses a local network address, change it to the tailnet address.
-
-Note: Each change to the configuration file causes one file-integrity alert for that path.
 
 ### Tailscale
 

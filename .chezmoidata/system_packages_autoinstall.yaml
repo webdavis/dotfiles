@@ -218,7 +218,6 @@ packages:
         - mitmproxy
         - nikitabobko/tap/aerospace
         - obsidian
-        - osquery
         - oversight
         - proton-drive
         - proton-mail
@@ -263,9 +262,6 @@ packages:
           packages:
             - pns
           nvim_plugin: true
-        - repo: webdavis/posture
-          packages:
-            - posture
         - repo: webdavis/pwe
           packages:
             - pwe

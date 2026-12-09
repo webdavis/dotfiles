@@ -13,10 +13,7 @@ set -euo pipefail
 readonly install_dir="$HOME/.cargo/bin"
 readonly build_record_dir="$HOME/.local/state"
 readonly rustc_bin="$HOME/.cargo/bin/rustc"
-readonly pipeline_manifest_refresher="${CHEZMOI_SOURCE_DIR:?}/.chezmoiscripts/run_after_41-sudo-osquery-known-good-manifests.sh"
 readonly -a pns_launchagent_labels=(pns.gateway)
-
-recorded_binary_count=0
 
 binary_is_installed() {
   local tool=$1
@@ -56,11 +53,6 @@ record_binary() {
   next_record="$(mktemp "$record.new.XXXXXX")"
   printf 'sha256 %s\nbytes %s\n%s\n' "$(binary_digest "$tool")" "$(binary_bytes "$tool")" "$("$rustc_bin" --version --verbose)" >"$next_record"
   mv -f "$next_record" "$record"
-  recorded_binary_count=$((recorded_binary_count + 1))
-}
-
-no_binary_was_recorded() {
-  ((recorded_binary_count == 0))
 }
 
 restart_loaded_pns_launchagents() {
@@ -73,12 +65,8 @@ restart_loaded_pns_launchagents() {
   return "$restart_status"
 }
 
-refresh_pipeline_manifest() {
-  bash "$pipeline_manifest_refresher" --pipeline-only
-}
-
 main() {
-  report_section 'pns and posture' 'build records and restarts after an upgrade'
+  report_section 'pns' 'build record and restart after an upgrade'
 
   if binary_is_new pns; then
     report_line "restarting the loaded pns LaunchAgents on the new binary..."
@@ -88,24 +76,9 @@ main() {
     fi
     record_binary pns
     report_line "recorded the new pns binary."
-  fi
-
-  if binary_is_new posture; then
-    record_binary posture
-    report_line "recorded the new posture binary."
-  fi
-
-  if no_binary_was_recorded; then
+  else
     report_line "no new binary, skipping."
-    return
   fi
-
-  report_line "refreshing the pipeline manifest..."
-  if ! refresh_pipeline_manifest; then
-    report_line "error[manifest-refresh-failed]: the pipeline manifest was not refreshed; the next apply refreshes it." >&2
-    exit 1
-  fi
-  report_line "refreshed the pipeline manifest."
 }
 
 main "$@"
