@@ -8,7 +8,7 @@ set -euo pipefail
 readonly hermes_config="$HOME/.hermes/config.yaml"
 readonly default_webhook_port=8644
 readonly port_pattern='^[0-9]+$'
-readonly declared_routes=(explain general pns-events posture-pages priority uu-runs)
+readonly declared_routes=(explain general pns-events priority uu-runs)
 readonly agent_route=explain
 readonly agent_route_channel=priority
 readonly discord_channel_id_pattern='^[0-9]{17,20}$'

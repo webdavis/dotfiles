@@ -47,7 +47,7 @@ macos:
       value: false
       tier: enforce
     # LuLu rewrites this plist from memory and undoes outside writes, so these records only verify.
-    # allowLocalHost must stay true because pns and posture send their alerts through localhost.
+    # allowLocalHost must stay true because pns sends its alerts through localhost.
     - domain: com.objective-see.lulu
       key: allowLocalHost
       type: bool

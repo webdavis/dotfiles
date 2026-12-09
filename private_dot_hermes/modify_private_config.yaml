@@ -48,7 +48,6 @@
     "general"       (dict "prompt" $headerLayout)
     "pns-events"    (dict "prompt" $headerLayout)
     "priority"      (dict "prompt" $headerLayout)
-    "posture-pages" (dict "prompt" $eventLayout)
     "uu-runs"       (dict "prompt" (printf "unattended · %s" $eventLayout))
     "explain"       (dict "prompt" $explainPrompt "channel" "priority" "agent" true) -}}
 

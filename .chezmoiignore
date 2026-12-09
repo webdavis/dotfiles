@@ -40,6 +40,5 @@ Library
 .pi
 .omp
 .config/uu
-.config/posture
 .config/scalebar
 {{- end }}
