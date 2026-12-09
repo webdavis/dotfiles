@@ -531,7 +531,7 @@ return {
     ft = "java",
     dependencies = {
       -- neotest-java's health check requires this client for classpath and compilation.
-      { "mfussenegger/nvim-jdtls", commit = "6e9d953f0b82bccdb834cfde0e893f3119c22592" },
+      "mfussenegger/nvim-jdtls",
       -- neotest-java's health check requires this for debugging.
       { "theHamsta/nvim-dap-virtual-text", commit = "fbdb48c2ed45f4a8293d0d483f7730d24467ccb6", opts = {} },
     },
