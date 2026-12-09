@@ -525,7 +525,6 @@ return {
     commit = "5b2d7efea43cb0d66d97de65b9ebc7b1db4659fd",
     ft = "swift",
   },
-  { "mrcjkb/rustaceanvim", commit = "a968f5133b8b24f481de12f08cd79420d1ace559", ft = "rust" },
   {
     "rcasia/neotest-java",
     commit = "71354dd2c3f59bcc2301528dfccbbfa2b85bb870",

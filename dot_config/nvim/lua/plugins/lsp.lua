@@ -174,6 +174,7 @@ return {
       automatic_enable = { exclude = { "rust_analyzer" } },
     },
   },
+  { "mrcjkb/rustaceanvim", commit = "a968f5133b8b24f481de12f08cd79420d1ace559", ft = "rust" },
   {
     "WhoIsSethDaniel/mason-tool-installer.nvim",
     -- Loading this plugin loads Mason too, so these triggers keep both out of startup.
