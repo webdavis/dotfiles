@@ -10,13 +10,21 @@ set -euo pipefail
 {{ includeTemplate "load-launchagent.sh.tmpl" }}
 
 readonly launchagent_label="com.webdavis.osquery-heartbeat"
+{{- if .posture.enabled }}
 readonly launchagent_plist="$HOME/Library/LaunchAgents/$launchagent_label.plist"
+{{- end }}
 
 main() {
   report_section 'osquery' 'heartbeat LaunchAgent'
+{{- if .posture.enabled }}
   report_line "reloading..."
-  reload_launchagent "$launchagent_label" "$launchagent_plist"
+  start_launchagent "$launchagent_label" "$launchagent_plist"
   report_line "loaded."
+{{- else }}
+  report_line "posture is switched off, so stopping it..."
+  stop_launchagent "$launchagent_label"
+  report_line "stopped."
+{{- end }}
 }
 
 main "$@"

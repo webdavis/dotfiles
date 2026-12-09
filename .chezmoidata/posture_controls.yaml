@@ -1,4 +1,6 @@
 posture:
+  # Off stops everything posture runs: its LaunchAgents, its converge on apply and in uu, and its sshd drop-in install.
+  enabled: false
   controls:
     - id: filevault
       description: "FileVault disk encryption"

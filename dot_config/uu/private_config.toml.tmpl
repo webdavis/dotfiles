@@ -265,6 +265,7 @@ unsuccessful_runs_before_alert = 3
 
 [lane.plannotator.settings]
 
+{{ if .posture.enabled -}}
 [lane.posture-converge]
 after = ["brew"]
 command = ["scripts/posture-converge.sh"]
@@ -274,6 +275,7 @@ time_limit = "6 hours"
 unsuccessful_runs_before_alert = 3
 uses_sudo = true
 
+{{ end -}}
 [lane.rotate-logs]
 builtin = "rotate-logs"
 env = {}
@@ -363,7 +365,7 @@ unsuccessful_runs_before_alert = 3
 [lane.yt-dlp.settings]
 
 [group.brew-and-repairs]
-lanes = ["brew", "atuin-daemon-refresh", "posture-converge", "tailscaled-refresh", "brew-upgrade-record"]
+lanes = ["brew", "atuin-daemon-refresh"{{ if .posture.enabled }}, "posture-converge"{{ end }}, "tailscaled-refresh", "brew-upgrade-record"]
 
 [group.skills]
 lanes = ["npx-skills", "npx-skills-codex"{{ range $hermesProfiles }}, "npx-skills-{{ . }}"{{ end }}, "clawhub-skills", "tool-skills", "cua-driver-skills", "skills-on-demand"]

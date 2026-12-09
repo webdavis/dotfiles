@@ -49,3 +49,16 @@ reload_launchagent() {
   unload_launchagent "$label"
   load_launchagent "$plist"
 }
+
+# Disabling keeps launchd from starting the job again at login.
+stop_launchagent() {
+  local label=$1
+  unload_launchagent "$label"
+  launchctl disable "$(launchagent_domain)/$label"
+}
+
+start_launchagent() {
+  local label=$1 plist=$2
+  launchctl enable "$(launchagent_domain)/$label"
+  reload_launchagent "$label" "$plist"
+}
