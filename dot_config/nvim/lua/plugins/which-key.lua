@@ -47,7 +47,6 @@ return {
         { "<leader>r", group = "rename" },
         { "<leader>R", group = "rest (kulala)" },
         { "<leader>s", group = "search" },
-        { "<leader>t", group = "test" },
         { "<leader>T", group = "dam" },
         { "<leader>u", group = "toggle" },
         { "<leader>U", group = "urlview" },
