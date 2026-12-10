@@ -113,6 +113,7 @@ describe("a command that can change Pylon asks first", () => {
     "fd -x pylon issues reply --id",
     "xargs pylon issues reply < ids",
     "pylon --format json issues reply --id 1",
+    'pylon "$noun" reply --id 1',
     "pylon issues \"$verb\" --id 1",
     "pylon issues get --id 1 | sh -c 'pylon issues reply --id 1'",
     "CMD=pylon env sh -c '$CMD issues reply --id 1'",
