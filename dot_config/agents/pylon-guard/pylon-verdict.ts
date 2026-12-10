@@ -59,8 +59,11 @@ export function pylonVerdict(script: string, writeOperations: string[][] | null)
         continue;
       }
       const literals = args.filter((arg) => arg.isLiteral).map((arg) => arg.text);
+      const couldBeACommandWord = args.some(
+        (arg, index) => !arg.isLiteral && !args[index - 1]?.text.startsWith("-"),
+      );
       const changesPylon =
-        args.some((arg) => !arg.isLiteral) || writeOperations.some((words) => containsInOrder(literals, words));
+        couldBeACommandWord || writeOperations.some((words) => containsInOrder(literals, words));
       const setsItsOwnEnvironment = assignments.length > 0;
       if ((changesPylon && !asksOnlyForHelp(args)) || setsItsOwnEnvironment) verdict = "ask";
       continue;

@@ -42,6 +42,7 @@ describe("a read-only Pylon command runs without asking", () => {
     "pylon issues get --id 1",
     "pylon issues messages list --id 1",
     "pylon issues threads list --id 1",
+    'pylon issues get --id "$n"',
     "/opt/homebrew/bin/pylon issues get --id 1",
     "pylon issues get --id 1 | jq .data",
     "x=$(pylon issues get --id 1) && echo \"$x\"",
