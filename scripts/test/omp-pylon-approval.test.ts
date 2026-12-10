@@ -23,8 +23,7 @@ const NOBODY_TO_ASK: Context = { hasUI: false, ui: { confirm: async () => true }
 
 const run = (command: string, context = youAnswer(false)) => toolIsAboutToRun("bash", { command }, context);
 
-beforeEach(() => {
-  questions = [];
+const guardWith = (writeOperations: string[][] | null) => {
   const handlers: Record<string, (event: object, context: Context) => Promise<Verdict>> = {};
   pylonApproval(
     {
@@ -32,9 +31,14 @@ beforeEach(() => {
         handlers[name] = handler;
       },
     },
-    () => WRITE_OPERATIONS,
+    () => writeOperations,
   );
-  toolIsAboutToRun = (toolName, input, context) => handlers.tool_call({ toolName, input }, context);
+  return (toolName: string, input: object, context: Context) => handlers.tool_call({ toolName, input }, context);
+};
+
+beforeEach(() => {
+  questions = [];
+  toolIsAboutToRun = guardWith(WRITE_OPERATIONS);
 });
 
 describe("a read-only Pylon command runs without asking", () => {
