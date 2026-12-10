@@ -49,6 +49,22 @@ describe("a read-only Pylon command runs without asking", () => {
   });
 });
 
+describe("a request for Pylon's help, schema or version runs without asking", () => {
+  test.each([
+    "pylon --help",
+    "pylon -h",
+    "pylon --version",
+    "pylon issues --help",
+    "pylon issues reply --help",
+    "pylon issues help reply",
+    "pylon contacts --schema",
+    "ls; which pylon psql; pylon --help 2>&1 | head -30",
+  ])("%s", async (command) => {
+    expect(await run(command)).toBeUndefined();
+    expect(questions).toEqual([]);
+  });
+});
+
 describe("a command that only mentions Pylon runs without asking", () => {
   test.each([
     "rg pylon docs",

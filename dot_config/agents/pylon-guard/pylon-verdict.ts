@@ -45,9 +45,10 @@ export function pylonVerdict(script: string, readCommands: string[]): PylonVerdi
     if (name === "pylon") {
       const sendsTheTokenElsewhere = args.some((arg) => arg.text.startsWith("--base-url"));
       if (sendsTheTokenElsewhere) return "block";
-      const isRead = readSubcommands.some((subcommand) =>
-        subcommand.every((part, index) => args[index]?.isLiteral && args[index].text === part),
-      );
+      const isRead =
+        readSubcommands.some((subcommand) =>
+          subcommand.every((part, index) => args[index]?.isLiteral && args[index].text === part),
+        ) || asksOnlyForHelp(args);
       const setsItsOwnEnvironment = assignments.length > 0;
       if (!isRead || setsItsOwnEnvironment) verdict = "ask";
       continue;
@@ -59,4 +60,13 @@ export function pylonVerdict(script: string, readCommands: string[]): PylonVerdi
   }
   const anotherProgramCouldRunPylon = mentionsPylon && runsAnotherProgram;
   return anotherProgramCouldRunPylon ? "ask" : verdict;
+}
+
+const HELP_REQUESTS = new Set(["--help", "-h", "help", "--schema", "--version", "-V"]);
+
+function asksOnlyForHelp(args: { text: string; isLiteral: boolean }[]): boolean {
+  const onlyCommandWordsAndHelp = args.every(
+    (arg) => arg.isLiteral && (HELP_REQUESTS.has(arg.text) || /^[a-z][a-z-]*$/.test(arg.text)),
+  );
+  return onlyCommandWordsAndHelp && args.some((arg) => HELP_REQUESTS.has(arg.text));
 }
