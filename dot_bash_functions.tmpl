@@ -80,6 +80,23 @@ gfm() {
     --decorate --date=short --grep="$1"
 }
 
+get_envrc_keyvalue() {
+  local envrc="$1"
+  local key="$2"
+  local value line
+
+  while IFS= read -r line || [[ -n $line ]]; do
+    [[ $line == $key=* ]] && value="${line#*=}"
+  done <"$envrc"
+
+  if [[ -z ${value:-} ]]; then
+    echo "${key} is missing from ${envrc}" >&2
+    return 1
+  fi
+
+  echo "$value"
+}
+
 # Starts a Broccoli session on omp with the plugin folders named in $1, separated by spaces.
 # `--claude` as the next argument starts that one session on Claude Code.
 start-broccoli-session() {
@@ -91,6 +108,9 @@ start-broccoli-session() {
     harness=${1#--}
     shift
   fi
+  # Only the session gets the Clerk key, because this export ends when the function returns.
+  local -x CLERK_SECRET_KEY
+  CLERK_SECRET_KEY="$(get_envrc_keyvalue "${HOME}/.broccoli-skills.env" 'clerk_secret_key')" || return
   for plugin_folder in "${plugin_folders[@]}"; do
     folder=$HOME/.config/agents/$plugin_folder
     plugin_options+=(--plugin-dir "$folder")
@@ -120,23 +140,6 @@ alias sbs='start-broccoli-session broccoli-tech-support'
 alias sbe='start-broccoli-session "broccoli-tech-support broccoli-engineering"'
 
 {{ if eq .machine "raith" -}}
-get_envrc_keyvalue() {
-  local envrc="$1"
-  local key="$2"
-  local value line
-
-  while IFS= read -r line || [[ -n $line ]]; do
-    [[ $line == $key=* ]] && value="${line#*=}"
-  done <"$envrc"
-
-  if [[ -z ${value:-} ]]; then
-    echo "${key} is missing from ${envrc}" >&2
-    return 1
-  fi
-
-  echo "$value"
-}
-
 broccoli-get-org-config-from-db() (
   local org_id="${1:-}"
   if [[ $# != 1 || -z $org_id ]]; then
