@@ -9,6 +9,13 @@ browser:
   tern: true
 btw:
   inject: true
+claudeResets:
+  autoRedeem5h: "yes"
+  autoRedeemFable: "yes"
+  autoRedeemWeekly: "yes"
+codexResets:
+  autoRedeem5h: "yes"
+  autoRedeemWeekly: "yes"
 collab:
   displayName: webdavis
 colorBlindMode: true
