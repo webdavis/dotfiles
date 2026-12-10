@@ -38,6 +38,10 @@ require("lazy").setup({
     enabled = false,
     notify = false,
   },
+  git = {
+    -- lazy.nvim stops plugin builds at this limit too, and avante.nvim's build from source can run past the default.
+    timeout = 900,
+  },
   -- No plugin here needs a Lua package, so lazy's luarocks support is off.
   rocks = { enabled = false },
   performance = {
