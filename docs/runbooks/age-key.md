@@ -3,13 +3,13 @@
 chezmoi uses an age key to decrypt two source files. This runbook tells you how to install the private key again and how
 to replace the key.
 
-| Item                    | Location                                                              |
-| ----------------------- | --------------------------------------------------------------------- |
-| Private key             | `~/.config/chezmoi/key.txt`                                           |
-| Copy of the private key | Password field of the KeePassXC entry `chezmoi :: Private Key :: age` |
-| Recipient (public key)  | `recipient` below `[age]` in `.chezmoi.toml.tmpl`                     |
-| Encrypted file 1        | `dot_config/private_raycast/encrypted_private_raycast.rayconfig.age`  |
-| Encrypted file 2        | `private_dot_hermes/profiles/private_lara/.declared-config.yaml.age`  |
+| Item                    | Location                                                             |
+| ----------------------- | -------------------------------------------------------------------- |
+| Private key             | `~/.config/chezmoi/key.txt`                                          |
+| Copy of the private key | Password field of the KeePassXC entry `dotfiles-chezmoi-age-keypair` |
+| Recipient (public key)  | `recipient` below `[age]` in `.chezmoi.toml.tmpl`                    |
+| Encrypted file 1        | `dot_config/private_raycast/encrypted_private_raycast.rayconfig.age` |
+| Encrypted file 2        | `private_dot_hermes/profiles/private_lara/.declared-config.yaml.age` |
 
 Encrypted file 1 decrypts to `~/.config/raycast/raycast.rayconfig`. The template `modify_private_config.yaml` in the
 same directory as encrypted file 2 decrypts it. That template makes `~/.hermes/profiles/lara/config.yaml`.
@@ -22,14 +22,14 @@ If `key.txt` is missing, `chezmoi apply` installs the private key from KeePassXC
 message that refers to this runbook, do these steps:
 
 1. If there is a `~/.config/chezmoi/key.txt` file, change its name to `key.old.txt`.
-2. Open the KeePassXC entry `chezmoi :: Private Key :: age`.
+2. Open the KeePassXC entry `dotfiles-chezmoi-age-keypair`.
 3. Copy the Password field into a new file, `~/.config/chezmoi/key.txt`.
 4. Enter `chmod 600 ~/.config/chezmoi/key.txt`.
 5. For each encrypted file, enter `chezmoi decrypt "$file" | shasum -a 256`.
 6. If a command shows an error message, enter `chezmoi init`. Then do step 5 again.
 7. If each command shows a hash, remove `key.old.txt`.
 
-Note: The Password field contains one line that starts with `AGE-SECRET-KEY-1`.
+Note: The Password field contains one line that starts with `AGE-SECRET-KEY-PQ-1`.
 
 ## Replace the key
 
@@ -38,16 +38,16 @@ in `key.txt` until the new key decrypts the two encrypted files.
 
 01. Enter `age-keygen -o ~/.config/chezmoi/key.new.txt`.
 
-02. Record the new recipient that the command shows. The recipient starts with `age1`.
+02. Record the new recipient that the command shows. The recipient starts with `age1pq1`.
 
-03. Add the `AGE-SECRET-KEY-1` line from `key.new.txt` to the end of `~/.config/chezmoi/key.txt`. Do not remove the
+03. Add the `AGE-SECRET-KEY-PQ-1` line from `key.new.txt` to the end of `~/.config/chezmoi/key.txt`. Do not remove the
     initial line.
 
 04. In `.chezmoi.toml.tmpl`, replace the value of `recipient` with the new recipient.
 
 05. In the KeePassXC entry, add an attribute and put the initial key in it.
 
-06. In the KeePassXC entry, put the new `AGE-SECRET-KEY-1` line in the Password field.
+06. In the KeePassXC entry, put the new `AGE-SECRET-KEY-PQ-1` line in the Password field.
 
 07. Enter `chezmoi init`.
 
@@ -64,7 +64,7 @@ in `key.txt` until the new key decrypts the two encrypted files.
 
 10. Make a copy of `key.txt` with the name `key.backup.txt`.
 
-11. Remove the initial `AGE-SECRET-KEY-1` line from `key.txt`.
+11. Remove the initial key from `key.txt`. It is the first line that starts with `AGE-SECRET-KEY-`.
 
 12. For each encrypted file, enter `chezmoi decrypt "$file" | shasum -a 256`.
 
