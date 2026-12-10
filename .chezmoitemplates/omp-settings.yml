@@ -9,6 +9,15 @@ browser:
   tern: true
 btw:
   inject: true
+claudeResets:
+  autoRedeem5h: "yes"
+  autoRedeemFable: "yes"
+  autoRedeemWeekly: "yes"
+  salvageHorizonHours: 0
+codexResets:
+  autoRedeem5h: "yes"
+  autoRedeemWeekly: "yes"
+  salvageHorizonHours: 0
 collab:
   displayName: webdavis
 colorBlindMode: true
@@ -63,7 +72,7 @@ read:
 readLineNumbers: true
 retry:
   fallbackOn: usage-limit
-  waitForUsageReset: false
+  waitForUsageReset: true
 shellMinimizer:
   sourceOutlineLevel: default
 showHardwareCursor: true
