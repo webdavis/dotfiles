@@ -103,6 +103,12 @@
 {{-   $merged = setValueAtPath (list "modelRoles" "astra") "openai-codex/gpt-6.2-astra" $merged -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "sol") "openai-codex/gpt-6.2-sol" $merged -}}
 {{-   $merged = setValueAtPath (list "cycleOrder") (list "default" "fable" "opus" "smol" "astra" "sol") $merged -}}
+{{- /* Subagents run on these models instead of the session's, so they never spend the small weekly Fable allowance. */ -}}
+{{-   $opus := "anthropic/claude-opus-5-5" -}}
+{{-   $merged = setValueAtPath (list "task" "agentModelOverrides") (dict
+        "task" $opus "reviewer" $opus "code-reviewer" $opus "test-engineer" $opus
+        "security-auditor" $opus "security-reviewer" $opus "web-performance-auditor" $opus
+        "scout" "anthropic/claude-sonnet-5-5:medium" "sonic" "anthropic/claude-haiku-5-5") $merged -}}
 {{- /* A Claude usage limit moves the session to Codex until the limit clears. */ -}}
 {{-   $merged = setValueAtPath (list "retry" "fallbackChains") (dict "anthropic/*" (list "openai-codex/gpt-6.2-sol")) $merged -}}
 {{- /* omp asks before each call to an extension's tool, so each tool on an extension's allow list gets a rule that lets it run. */ -}}
