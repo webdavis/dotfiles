@@ -187,4 +187,8 @@ describe("Pylon's schema names its write operations", () => {
     const schema = { operations: [{ httpMethod: "POST", operation: "issues.search" }] };
     expect(writeOperationsIn(JSON.stringify(schema))).toEqual([]);
   });
+
+  test.each(["{}", '{"operations":{}}', "not json"])("a schema without a list of operations names none: %s", (schema) => {
+    expect(writeOperationsIn(schema)).toBeNull();
+  });
 });

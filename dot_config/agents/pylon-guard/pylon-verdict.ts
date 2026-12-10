@@ -30,9 +30,17 @@ export function readCommandsBesideThisFile(): string[] {
   }
 }
 
-export function writeOperationsIn(schema: string): string[][] {
-  const { operations } = JSON.parse(schema) as { operations: { httpMethod: string; operation: string }[] };
-  return operations
+type Operation = { httpMethod: string; operation: string };
+
+export function writeOperationsIn(schema: string): string[][] | null {
+  let operations: unknown;
+  try {
+    ({ operations } = JSON.parse(schema));
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(operations)) return null;
+  return (operations as Operation[])
     .filter(({ httpMethod, operation }) => httpMethod !== "GET" && !operation.endsWith(".search"))
     .map(({ operation }) => operation.split("."));
 }
