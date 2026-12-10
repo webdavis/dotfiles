@@ -132,6 +132,14 @@ test("a program named at run time asks first", async () => {
   expect(questions).toHaveLength(1);
 });
 
+describe("every Pylon call asks first when Pylon's schema cannot be read", () => {
+  test.each(["pylon issues get --id 1", "pylon --help"])("%s", async (command) => {
+    toolIsAboutToRun = guardWith(null);
+    await run(command);
+    expect(questions).toEqual([command]);
+  });
+});
+
 describe("a Pylon read run with its own environment asks first, since the environment can redirect it", () => {
   test.each([
     "PYLON_BASE_URL=http://localhost:1 pylon issues get --id 1",
