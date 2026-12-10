@@ -90,7 +90,7 @@ request_trust_for_each_declared_tap() {
 
 tap_is_trusted() {
   local tap=$1
-  "$brew_bin" tap-info "$tap" 2>/dev/null | grep -qx 'Trusted'
+  grep -qx 'Trusted' < <("$brew_bin" tap-info "$tap" 2>/dev/null)
 }
 
 find_untrusted_taps() {
