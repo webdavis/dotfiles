@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import pylonApproval from "../../dot_config/agents/pylon-guard/omp-extension.ts";
 import { writeOperationsIn } from "../../dot_config/agents/pylon-guard/pylon-verdict.ts";
 
-const READ_COMMANDS = ["pylon issues get", "pylon issues messages list"];
+const WRITE_OPERATIONS = [["issues", "reply"], ["issues", "followers", "add"], ["me", "update"]];
 
 type Verdict = { block: true; reason: string } | undefined;
 type Context = { hasUI: boolean; ui: { confirm: (title: string, message: string) => Promise<boolean> } };
@@ -32,7 +32,7 @@ beforeEach(() => {
         handlers[name] = handler;
       },
     },
-    READ_COMMANDS,
+    () => WRITE_OPERATIONS,
   );
   toolIsAboutToRun = (toolName, input, context) => handlers.tool_call({ toolName, input }, context);
 });
@@ -41,6 +41,7 @@ describe("a read-only Pylon command runs without asking", () => {
   test.each([
     "pylon issues get --id 1",
     "pylon issues messages list --id 1",
+    "pylon issues threads list --id 1",
     "/opt/homebrew/bin/pylon issues get --id 1",
     "pylon issues get --id 1 | jq .data",
     "x=$(pylon issues get --id 1) && echo \"$x\"",
