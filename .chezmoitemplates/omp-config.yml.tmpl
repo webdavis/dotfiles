@@ -10,10 +10,7 @@
 {{- /* Later lines win over these, and a setting declared in neither place keeps its live value. */ -}}
 {{- $merged = mergeOverwrite $merged (includeTemplate "omp-settings.yml" . | fromYaml) -}}
 
-{{- /* Every tool call runs unasked, and the rules below stop the bash tool alone. */ -}}
-{{- /* A Broccoli session reaches work systems, so its shell commands ask first. */ -}}
-{{- $approvalMode := ternary "write" "yolo" (eq (get . "ompProfile" | default "") "broccoli") -}}
-{{- $merged = setValueAtPath (list "tools" "approvalMode") $approvalMode $merged -}}
+{{- $merged = setValueAtPath (list "tools" "approvalMode") "yolo" $merged -}}
 {{- /* The rules start empty on every render, so a rule the repository no longer declares leaves the live file. */ -}}
 {{- $merged = setValueAtPath (list "tools" "approval") dict $merged -}}
 
@@ -75,7 +72,6 @@
 {{-       end -}}
 {{-     end -}}
 {{-   end -}}
-{{-   $merged = setValueAtPath (list "tools" "approval" "eval") "prompt" $merged -}}
 {{-   $denyRules := list -}}
 {{-   range .broccoli.omp.bash.deny -}}
 {{-     $denyRules = append $denyRules (dict "match" . "approval" "deny") -}}
