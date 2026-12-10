@@ -182,4 +182,9 @@ describe("Pylon's schema names its write operations", () => {
       ["issues", "delete"],
     ]);
   });
+
+  test("a search sent as a POST is a read", () => {
+    const schema = { operations: [{ httpMethod: "POST", operation: "issues.search" }] };
+    expect(writeOperationsIn(JSON.stringify(schema))).toEqual([]);
+  });
 });
