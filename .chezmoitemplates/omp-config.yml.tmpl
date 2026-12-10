@@ -10,10 +10,7 @@
 {{- /* Later lines win over these, and a setting declared in neither place keeps its live value. */ -}}
 {{- $merged = mergeOverwrite $merged (includeTemplate "omp-settings.yml" . | fromYaml) -}}
 
-{{- /* Every tool call runs unasked, and the rules below stop the bash tool alone. */ -}}
-{{- /* A Broccoli session reaches work systems, so its shell commands ask first. */ -}}
-{{- $approvalMode := ternary "write" "yolo" (eq (get . "ompProfile" | default "") "broccoli") -}}
-{{- $merged = setValueAtPath (list "tools" "approvalMode") $approvalMode $merged -}}
+{{- $merged = setValueAtPath (list "tools" "approvalMode") "yolo" $merged -}}
 {{- /* The rules start empty on every render, so a rule the repository no longer declares leaves the live file. */ -}}
 {{- $merged = setValueAtPath (list "tools" "approval") dict $merged -}}
 
@@ -71,11 +68,12 @@
 {{-     range $server, $settings := get (index $.broccoli $session) "mcp_servers" | default dict -}}
 {{-       range get $settings "ask" | default list -}}
 {{-         $tool := includeTemplate "omp-mcp-tool-name.tmpl" (dict "server" (printf "%s:%s" $plugin $server) "tool" .) -}}
+{{- /* The Heimdall extension checks the operation tier because this tool serves both reads and writes. */ -}}
+{{-         if eq $tool "mcp__broccoli_tech_support_heimdall_invoke_operation" }}{{ continue }}{{ end -}}
 {{-         $merged = setValueAtPath (list "tools" "approval" $tool) "prompt" $merged -}}
 {{-       end -}}
 {{-     end -}}
 {{-   end -}}
-{{-   $merged = setValueAtPath (list "tools" "approval" "eval") "prompt" $merged -}}
 {{-   $denyRules := list -}}
 {{-   range .broccoli.omp.bash.deny -}}
 {{-     $denyRules = append $denyRules (dict "match" . "approval" "deny") -}}
