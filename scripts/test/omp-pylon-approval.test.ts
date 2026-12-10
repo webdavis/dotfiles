@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import pylonApproval from "../../dot_config/agents/pylon-guard/omp-extension.ts";
+import { writeOperationsIn } from "../../dot_config/agents/pylon-guard/pylon-verdict.ts";
 
-const READ_COMMANDS = ["pylon issues get", "pylon issues messages list"];
+const WRITE_OPERATIONS = [["issues", "reply"], ["issues", "followers", "add"], ["me", "update"]];
 
 type Verdict = { block: true; reason: string } | undefined;
 type Context = { hasUI: boolean; ui: { confirm: (title: string, message: string) => Promise<boolean> } };
@@ -22,8 +23,7 @@ const NOBODY_TO_ASK: Context = { hasUI: false, ui: { confirm: async () => true }
 
 const run = (command: string, context = youAnswer(false)) => toolIsAboutToRun("bash", { command }, context);
 
-beforeEach(() => {
-  questions = [];
+const guardWith = (writeOperations: string[][] | null) => {
   const handlers: Record<string, (event: object, context: Context) => Promise<Verdict>> = {};
   pylonApproval(
     {
@@ -31,15 +31,22 @@ beforeEach(() => {
         handlers[name] = handler;
       },
     },
-    READ_COMMANDS,
+    () => writeOperations,
   );
-  toolIsAboutToRun = (toolName, input, context) => handlers.tool_call({ toolName, input }, context);
+  return (toolName: string, input: object, context: Context) => handlers.tool_call({ toolName, input }, context);
+};
+
+beforeEach(() => {
+  questions = [];
+  toolIsAboutToRun = guardWith(WRITE_OPERATIONS);
 });
 
 describe("a read-only Pylon command runs without asking", () => {
   test.each([
     "pylon issues get --id 1",
     "pylon issues messages list --id 1",
+    "pylon issues threads list --id 1",
+    'pylon issues get --id "$n"',
     "/opt/homebrew/bin/pylon issues get --id 1",
     "pylon issues get --id 1 | jq .data",
     "x=$(pylon issues get --id 1) && echo \"$x\"",
@@ -47,6 +54,32 @@ describe("a read-only Pylon command runs without asking", () => {
     expect(await run(command)).toBeUndefined();
     expect(questions).toEqual([]);
   });
+});
+
+describe("a request for Pylon's help, schema or version runs without asking", () => {
+  test.each([
+    "pylon --help",
+    "pylon -h",
+    "pylon --version",
+    "pylon issues --help",
+    "pylon issues reply --help",
+    "pylon issues help reply",
+    "pylon contacts --schema",
+    "ls; which pylon psql; pylon --help 2>&1 | head -30",
+  ])("%s", async (command) => {
+    expect(await run(command)).toBeUndefined();
+    expect(questions).toEqual([]);
+  });
+});
+
+describe("a help flag beside other values still asks, since it could be a reply's text", () => {
+  test.each(["pylon issues reply --id 1 --help", "pylon issues reply --id 1 --body --help", 'pylon issues "$verb" --help'])(
+    "%s",
+    async (command) => {
+      await run(command);
+      expect(questions).toEqual([command]);
+    },
+  );
 });
 
 describe("a command that only mentions Pylon runs without asking", () => {
@@ -83,6 +116,8 @@ describe("a command that can change Pylon asks first", () => {
     "rg --pre 'pylon issues reply' x",
     "fd -x pylon issues reply --id",
     "xargs pylon issues reply < ids",
+    "pylon --format json issues reply --id 1",
+    'pylon "$noun" reply --id 1',
     "pylon issues \"$verb\" --id 1",
     "pylon issues get --id 1 | sh -c 'pylon issues reply --id 1'",
     "CMD=pylon env sh -c '$CMD issues reply --id 1'",
@@ -95,6 +130,14 @@ describe("a command that can change Pylon asks first", () => {
 test("a program named at run time asks first", async () => {
   await run("p=pyl; ${p}on issues reply --id 1");
   expect(questions).toHaveLength(1);
+});
+
+describe("every Pylon call asks first when Pylon's schema cannot be read", () => {
+  test.each(["pylon issues get --id 1", "pylon --help"])("%s", async (command) => {
+    toolIsAboutToRun = guardWith(null);
+    await run(command);
+    expect(questions).toEqual([command]);
+  });
 });
 
 describe("a Pylon read run with its own environment asks first, since the environment can redirect it", () => {
@@ -139,4 +182,29 @@ test("a command that needs approval is blocked when nobody can answer", async ()
 test("tools other than bash are left alone", async () => {
   expect(await toolIsAboutToRun("eval", { code: "pylon issues reply" }, youAnswer(false))).toBeUndefined();
   expect(questions).toEqual([]);
+});
+
+describe("Pylon's schema names its write operations", () => {
+  test("each operation that is not a GET is a write, named by its command words", () => {
+    const schema = {
+      operations: [
+        { httpMethod: "GET", operation: "issues.get" },
+        { httpMethod: "POST", operation: "issues.followers.add" },
+        { httpMethod: "DELETE", operation: "issues.delete" },
+      ],
+    };
+    expect(writeOperationsIn(JSON.stringify(schema))).toEqual([
+      ["issues", "followers", "add"],
+      ["issues", "delete"],
+    ]);
+  });
+
+  test("a search sent as a POST is a read", () => {
+    const schema = { operations: [{ httpMethod: "POST", operation: "issues.search" }] };
+    expect(writeOperationsIn(JSON.stringify(schema))).toEqual([]);
+  });
+
+  test.each(["{}", '{"operations":{}}', "not json"])("a schema without a list of operations names none: %s", (schema) => {
+    expect(writeOperationsIn(schema)).toBeNull();
+  });
 });

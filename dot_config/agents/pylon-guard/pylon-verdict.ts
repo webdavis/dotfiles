@@ -1,5 +1,4 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { spawnSync } from "node:child_process";
 import { simpleCommandsIn } from "./shell-commands.ts";
 
 export type PylonVerdict = "run" | "ask" | "block";
@@ -21,17 +20,27 @@ const TEXT_TOOL_RUNS_A_PROGRAM_WHEN: Record<string, (args: string[]) => boolean>
   which: () => false,
 };
 
-export function readCommandsBesideThisFile(): string[] {
-  try {
-    const parsed: unknown = JSON.parse(readFileSync(join(import.meta.dir, "pylon-read-commands.json"), "utf8"));
-    return Array.isArray(parsed) ? parsed.filter((command): command is string => typeof command === "string") : [];
-  } catch {
-    return [];
-  }
+export function writeOperationsFromPylon(): string[][] | null {
+  const { status, stdout } = spawnSync("pylon", ["--schema"], { encoding: "utf8" });
+  return status === 0 ? writeOperationsIn(stdout) : null;
 }
 
-export function pylonVerdict(script: string, readCommands: string[]): PylonVerdict {
-  const readSubcommands = readCommands.map((command) => command.split(" ").slice(1));
+type Operation = { httpMethod: string; operation: string };
+
+export function writeOperationsIn(schema: string): string[][] | null {
+  let operations: unknown;
+  try {
+    ({ operations } = JSON.parse(schema));
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(operations)) return null;
+  return (operations as Operation[])
+    .filter(({ httpMethod, operation }) => httpMethod !== "GET" && !operation.endsWith(".search"))
+    .map(({ operation }) => operation.split("."));
+}
+
+export function pylonVerdict(script: string, writeOperations: string[][] | null): PylonVerdict {
   let verdict: "run" | "ask" = "run";
   let mentionsPylon = false;
   let runsAnotherProgram = false;
@@ -45,11 +54,18 @@ export function pylonVerdict(script: string, readCommands: string[]): PylonVerdi
     if (name === "pylon") {
       const sendsTheTokenElsewhere = args.some((arg) => arg.text.startsWith("--base-url"));
       if (sendsTheTokenElsewhere) return "block";
-      const isRead = readSubcommands.some((subcommand) =>
-        subcommand.every((part, index) => args[index]?.isLiteral && args[index].text === part),
+      if (writeOperations === null) {
+        verdict = "ask";
+        continue;
+      }
+      const literals = args.filter((arg) => arg.isLiteral).map((arg) => arg.text);
+      const couldBeACommandWord = args.some(
+        (arg, index) => !arg.isLiteral && !args[index - 1]?.text.startsWith("-"),
       );
+      const changesPylon =
+        couldBeACommandWord || writeOperations.some((words) => containsInOrder(literals, words));
       const setsItsOwnEnvironment = assignments.length > 0;
-      if (!isRead || setsItsOwnEnvironment) verdict = "ask";
+      if ((changesPylon && !asksOnlyForHelp(args)) || setsItsOwnEnvironment) verdict = "ask";
       continue;
     }
     const words = [...assignments, ...(program ? [program] : []), ...args].map((word) => word.text);
@@ -59,4 +75,19 @@ export function pylonVerdict(script: string, readCommands: string[]): PylonVerdi
   }
   const anotherProgramCouldRunPylon = mentionsPylon && runsAnotherProgram;
   return anotherProgramCouldRunPylon ? "ask" : verdict;
+}
+
+function containsInOrder(texts: string[], words: string[]): boolean {
+  let matched = 0;
+  for (const text of texts) if (text === words[matched]) matched++;
+  return matched === words.length;
+}
+
+const HELP_REQUESTS = new Set(["--help", "-h", "help", "--schema", "--version", "-V"]);
+
+function asksOnlyForHelp(args: { text: string; isLiteral: boolean }[]): boolean {
+  const onlyCommandWordsAndHelp = args.every(
+    (arg) => arg.isLiteral && (HELP_REQUESTS.has(arg.text) || /^[a-z][a-z-]*$/.test(arg.text)),
+  );
+  return onlyCommandWordsAndHelp && args.some((arg) => HELP_REQUESTS.has(arg.text));
 }

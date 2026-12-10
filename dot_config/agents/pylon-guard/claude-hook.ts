@@ -1,11 +1,11 @@
-import { BASE_URL_BLOCK_REASON, pylonVerdict, readCommandsBesideThisFile } from "./pylon-verdict.ts";
+import { BASE_URL_BLOCK_REASON, pylonVerdict, writeOperationsFromPylon } from "./pylon-verdict.ts";
 
 type HookInput = { tool_name: string; tool_input: Record<string, unknown> };
 
-export function hookResponse({ tool_name, tool_input }: HookInput, readCommands: string[]) {
+export function hookResponse({ tool_name, tool_input }: HookInput, writeOperations: string[][] | null) {
   const command = tool_input.command;
   if (tool_name !== "Bash" || typeof command !== "string") return;
-  const verdict = pylonVerdict(command, readCommands);
+  const verdict = pylonVerdict(command, writeOperations);
   if (verdict === "run") return;
   return {
     hookSpecificOutput: {
@@ -17,6 +17,6 @@ export function hookResponse({ tool_name, tool_input }: HookInput, readCommands:
 }
 
 if (import.meta.main) {
-  const response = hookResponse(JSON.parse(await Bun.stdin.text()), readCommandsBesideThisFile());
+  const response = hookResponse(JSON.parse(await Bun.stdin.text()), writeOperationsFromPylon());
   if (response) console.log(JSON.stringify(response));
 }
