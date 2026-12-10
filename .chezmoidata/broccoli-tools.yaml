@@ -179,9 +179,6 @@ broccoli:
         enabled: false
         type: http
         url: https://mcp.resend.com/mcp
-      clerk:
-        type: http
-        url: https://mcp.clerk.com/mcp
       supabase:
         enabled: false
         type: http
