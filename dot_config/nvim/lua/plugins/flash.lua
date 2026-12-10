@@ -19,8 +19,8 @@ return {
     keys = {
       -- stylua: ignore start
       { "<leader>/f", mode = { "n", "x", "o" }, function() require("flash").jump() end, desc = "Flash: Search" },
-      { "r", mode = "o", function() require("flash").remote() end, desc = "Flash: choose remote location for text operation" },
-      { "R", mode = { "o", "x" }, function() require("flash").treesitter_search() end, desc = "Treesitter Search" },
+      { "<leader>r", mode = "o", function() require("flash").remote() end, desc = "Flash: choose remote location for text operation" },
+      { "<leader>R", mode = { "o", "x" }, function() require("flash").treesitter_search() end, desc = "Treesitter Search" },
       { "<c-s>", mode = { "c" }, function() require("flash").toggle() end, desc = "Flash: Toggle flash style search" },
       -- stylua: ignore end
 
