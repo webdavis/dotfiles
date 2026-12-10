@@ -72,7 +72,7 @@ read:
 readLineNumbers: true
 retry:
   fallbackOn: usage-limit
-  waitForUsageReset: false
+  waitForUsageReset: true
 shellMinimizer:
   sourceOutlineLevel: default
 showHardwareCursor: true
