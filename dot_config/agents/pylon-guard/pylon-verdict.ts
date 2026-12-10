@@ -58,11 +58,9 @@ export function pylonVerdict(script: string, writeOperations: string[][] | null)
         verdict = "ask";
         continue;
       }
+      const literals = args.filter((arg) => arg.isLiteral).map((arg) => arg.text);
       const changesPylon =
-        args.some((arg) => !arg.isLiteral) ||
-        writeOperations.some((words) =>
-          words.every((word, index) => args[index]?.isLiteral && args[index].text === word),
-        );
+        args.some((arg) => !arg.isLiteral) || writeOperations.some((words) => containsInOrder(literals, words));
       const setsItsOwnEnvironment = assignments.length > 0;
       if ((changesPylon && !asksOnlyForHelp(args)) || setsItsOwnEnvironment) verdict = "ask";
       continue;
@@ -74,6 +72,12 @@ export function pylonVerdict(script: string, writeOperations: string[][] | null)
   }
   const anotherProgramCouldRunPylon = mentionsPylon && runsAnotherProgram;
   return anotherProgramCouldRunPylon ? "ask" : verdict;
+}
+
+function containsInOrder(texts: string[], words: string[]): boolean {
+  let matched = 0;
+  for (const text of texts) if (text === words[matched]) matched++;
+  return matched === words.length;
 }
 
 const HELP_REQUESTS = new Set(["--help", "-h", "help", "--schema", "--version", "-V"]);
