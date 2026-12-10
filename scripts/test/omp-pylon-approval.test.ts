@@ -65,6 +65,16 @@ describe("a request for Pylon's help, schema or version runs without asking", ()
   });
 });
 
+describe("a help flag beside other values still asks, since it could be a reply's text", () => {
+  test.each(["pylon issues reply --id 1 --help", "pylon issues reply --id 1 --body --help", 'pylon issues "$verb" --help'])(
+    "%s",
+    async (command) => {
+      await run(command);
+      expect(questions).toEqual([command]);
+    },
+  );
+});
+
 describe("a command that only mentions Pylon runs without asking", () => {
   test.each([
     "rg pylon docs",
