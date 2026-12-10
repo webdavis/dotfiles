@@ -30,6 +30,11 @@ export function readCommandsBesideThisFile(): string[] {
   }
 }
 
+export function writeOperationsIn(schema: string): string[][] {
+  const { operations } = JSON.parse(schema) as { operations: { httpMethod: string; operation: string }[] };
+  return operations.filter(({ httpMethod }) => httpMethod !== "GET").map(({ operation }) => operation.split("."));
+}
+
 export function pylonVerdict(script: string, readCommands: string[]): PylonVerdict {
   const readSubcommands = readCommands.map((command) => command.split(" ").slice(1));
   let verdict: "run" | "ask" = "run";

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import pylonApproval from "../../dot_config/agents/pylon-guard/omp-extension.ts";
+import { writeOperationsIn } from "../../dot_config/agents/pylon-guard/pylon-verdict.ts";
 
 const READ_COMMANDS = ["pylon issues get", "pylon issues messages list"];
 
@@ -165,4 +166,20 @@ test("a command that needs approval is blocked when nobody can answer", async ()
 test("tools other than bash are left alone", async () => {
   expect(await toolIsAboutToRun("eval", { code: "pylon issues reply" }, youAnswer(false))).toBeUndefined();
   expect(questions).toEqual([]);
+});
+
+describe("Pylon's schema names its write operations", () => {
+  test("each operation that is not a GET is a write, named by its command words", () => {
+    const schema = {
+      operations: [
+        { httpMethod: "GET", operation: "issues.get" },
+        { httpMethod: "POST", operation: "issues.followers.add" },
+        { httpMethod: "DELETE", operation: "issues.delete" },
+      ],
+    };
+    expect(writeOperationsIn(JSON.stringify(schema))).toEqual([
+      ["issues", "followers", "add"],
+      ["issues", "delete"],
+    ]);
+  });
 });
