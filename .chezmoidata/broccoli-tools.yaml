@@ -42,6 +42,7 @@ broccoli:
     bash:
       deny:
         - "pylon *--base-url*"
+        - "*curl *api.retellai.com*"
     tech_support:
       auto:
         - "chrome-devtools-axi"
