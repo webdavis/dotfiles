@@ -1,3 +1,8 @@
+# These lines stop Colima from editing this file on start, which makes the next apply ask about the change.
+# Colima uses the second path on a Mac that has no ~/.colima directory.
+Include ~/.colima/ssh_config
+Include ~/.config/colima/ssh_config
+
 # Git remotes use github.com, so the block names it beside the alias.
 # Keepalives hold the connection open while any repo's pre-push hook runs.
 Host github github.com
