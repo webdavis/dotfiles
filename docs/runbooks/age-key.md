@@ -45,9 +45,11 @@ in `key.txt` until the new key decrypts the two encrypted files.
 
 04. In `.chezmoi.toml.tmpl`, replace the value of `recipient` with the new recipient.
 
-05. In the KeePassXC entry, add an attribute and put the initial key in it.
+05. Make a new KeePassXC entry. Put the new `AGE-SECRET-KEY-PQ-1` line in its Password field. Put the new recipient in
+    an attribute.
 
-06. In the KeePassXC entry, put the new `AGE-SECRET-KEY-PQ-1` line in the Password field.
+06. In `.chezmoidata/secrets.yaml`, replace the value of `chezmoi_age_key` with the title of the new entry. Replace the
+    title in this runbook also.
 
 07. Enter `chezmoi init`.
 
@@ -73,9 +75,9 @@ in `key.txt` until the new key decrypts the two encrypted files.
 
 14. If each command shows a hash, remove `key.new.txt` and `key.backup.txt`.
 
-15. Remove the initial key from the KeePassXC entry.
+15. Delete the KeePassXC entry that contains the initial key.
 
-16. Commit `.chezmoi.toml.tmpl` and the two encrypted files.
+16. Commit `.chezmoi.toml.tmpl`, `.chezmoidata/secrets.yaml`, this runbook and the two encrypted files.
 
 17. On each of the other Macs, pull the repository. Then enter `chezmoi init`. Then do the procedure "Install the
     private key again".
