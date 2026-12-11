@@ -26,6 +26,7 @@ includes = ["*.md"]
 excludes = [
   "private_dot_claude/skills/**",
   "private_dot_claude/agents/**",
+  "private_dot_omp/private_agent/agents/**",
   "private_dot_claude/output-styles/**",
   # A vendored skill kept byte-identical to its upstream.
   "private_dot_hermes/private_skills/**",
