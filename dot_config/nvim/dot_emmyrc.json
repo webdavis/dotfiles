@@ -9,6 +9,7 @@
     "ignoreGlobs": ["**/tests/**"],
     "library": [
       "{env:HOMEBREW_PREFIX}/share/nvim/runtime/lua",
+      "{env:HOME}/.local/share/bob/nightly/share/nvim/runtime/lua",
       {
         "path": "{env:HOME}/.local/share/nvim/lazy",
         "ignoreGlobs": [
