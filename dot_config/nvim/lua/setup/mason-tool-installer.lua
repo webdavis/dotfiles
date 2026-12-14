@@ -43,8 +43,6 @@ return function()
 
     start_delay = 2000,
 
-    debounce_hours = 5,
-
     integrations = {
       ["mason-lspconfig"] = true,
       ["mason-nvim-dap"] = true,
