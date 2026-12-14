@@ -5,6 +5,6 @@
 {{- $pylonHook := dict "type" "command" "command" "bun \"$HOME/.config/agents/pylon-guard/claude-hook.ts\" || exit 2" -}}
 {{ dict
   "deniedMcpServers" $denied
-  "permissions" (dict "deny" (list "mcp__claude_ai_Pylon"))
+  "permissions" (dict "deny" (list "mcp__claude_ai_Pylon" "mcp__claude_ai_Slack" "mcp__claude_ai_Linear" "mcp__claude_ai_Heimdall" "mcp__claude_ai_Devin"))
   "hooks" (dict "PreToolUse" (list (dict "matcher" "Bash" "hooks" (list $pylonHook))))
   | toPrettyJson }}
