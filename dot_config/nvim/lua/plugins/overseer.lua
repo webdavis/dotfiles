@@ -334,9 +334,17 @@ return {
       --
       -- A table command whose binary is missing goes to the builtin, which raises as documented.
       -- overseer's wrapper would return a nil handle instead. A string `jobstart` always spawns the shell.
+      --
+      -- A `jobstart` that reads its output without a terminal goes to the builtin too, because the
+      -- wrapper runs it in a terminal and every line then ends in a carriage return.
       experimental_wrap_builtins = {
         enabled = true,
-        condition = function(cmd)
+        condition = function(cmd, _, opts)
+          local reads_output = opts
+            and (opts.on_stdout or opts.on_stderr or opts.stdout_buffered or opts.stderr_buffered)
+          if reads_output and opts.pty ~= true then
+            return false
+          end
           if type(cmd) == "string" then
             return true
           end
