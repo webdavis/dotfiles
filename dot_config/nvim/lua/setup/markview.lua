@@ -1,3 +1,5 @@
+local toggle_key = require("custom_api.toggle_key")
+
 return function()
   local markview = require("markview")
 
@@ -24,7 +26,7 @@ return function()
       end
     end,
   })
-  markview_global_toggle:map("<leader>uu")
+  toggle_key(markview_global_toggle, "<leader>uu")
 
   local markview_buffer_toggle = snacks.toggle({
     name = "Markview (buffer)",
@@ -41,5 +43,5 @@ return function()
       end
     end,
   })
-  markview_buffer_toggle:map("<leader>uU")
+  toggle_key(markview_buffer_toggle, "<leader>uU")
 end

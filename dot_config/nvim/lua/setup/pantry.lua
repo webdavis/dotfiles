@@ -35,13 +35,16 @@ require("pantry").setup({
     end,
   },
   packtools = { plugins = require("plugins") },
+  keytools = require("setup.keytools"),
 })
 
 vim.keymap.set("n", "<leader>ux", function()
   require("pantry.focus").toggle()
 end, { desc = "Toggle focus on the code around the cursor" })
+require("pantry.keytools").toggle("<leader>ux", require("pantry.focus").is_enabled)
 vim.keymap.set("n", "<leader>uv", function()
   local autosave = require("pantry.autosave")
   autosave.toggle()
   vim.notify("Autosave is " .. (autosave.is_enabled() and "on" or "off"))
 end, { desc = "Toggle Autosave" })
+require("pantry.keytools").toggle("<leader>uv", require("pantry.autosave").is_enabled)

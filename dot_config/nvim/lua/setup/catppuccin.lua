@@ -43,12 +43,13 @@ return function()
       overseer = true,
       notify = true,
       snacks = { enabled = true, indent_scope_color = "lavender" },
-      which_key = true,
     },
     dim_inactive = { enabled = true, shade = "light", percentage = 0.35 },
     custom_highlights = function(colors)
       return {
         PantryStickyContextLit = { fg = colors.peach, bold = true },
+        KeytoolsKey = { fg = colors.pink },
+        KeytoolsGroup = { fg = colors.blue },
         -- The tabline's other files and tabs sit on a raised tab, apart from the bar behind them.
         TabLine = { fg = colors.text, bg = colors.surface0 },
       }

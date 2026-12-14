@@ -246,18 +246,31 @@ return function()
       end
       vim.print = _G.dd -- makes `:=` print through snacks
 
-      Snacks.toggle.animate():map("<leader>ua")
-      Snacks.toggle
-        .option("showtabline", { off = 0, on = vim.o.showtabline > 0 and vim.o.showtabline or 2, name = "Tabline" })
-        :map("<leader>uA")
-      Snacks.toggle.option("background", { off = "light", on = "dark", name = "Dark Background" }):map("<leader>ub")
-      Snacks.toggle
-        .option("conceallevel", { off = 0, on = vim.o.conceallevel > 0 and vim.o.conceallevel or 2, name = "Conceal Level" })
-        :map("<leader>uc")
-      Snacks.toggle.diagnostics():map("<leader>uD")
+      local toggle_key = require("custom_api.toggle_key")
+
+      toggle_key(Snacks.toggle.animate(), "<leader>ua")
+      toggle_key(
+        Snacks.toggle.option(
+          "showtabline",
+          { off = 0, on = vim.o.showtabline > 0 and vim.o.showtabline or 2, name = "Tabline" }
+        ),
+        "<leader>uA"
+      )
+      toggle_key(
+        Snacks.toggle.option("background", { off = "light", on = "dark", name = "Dark Background" }),
+        "<leader>ub"
+      )
+      toggle_key(
+        Snacks.toggle.option(
+          "conceallevel",
+          { off = 0, on = vim.o.conceallevel > 0 and vim.o.conceallevel or 2, name = "Conceal Level" }
+        ),
+        "<leader>uc"
+      )
+      toggle_key(Snacks.toggle.diagnostics(), "<leader>uD")
       -- Compare this window with the other windows in the tab that have it on.
-      Snacks.toggle
-        .new({
+      toggle_key(
+        Snacks.toggle.new({
           id = "diff",
           name = "Diff",
           get = function()
@@ -266,42 +279,47 @@ return function()
           set = function(state)
             vim.cmd(state and "diffthis" or "diffoff")
           end,
-        })
-        :map("<leader>ud")
-      Snacks.toggle.words():map("<leader>ui")
-      Snacks.toggle.indent():map("<leader>uI")
+        }),
+        "<leader>ud"
+      )
+      toggle_key(Snacks.toggle.words(), "<leader>ui")
+      toggle_key(Snacks.toggle.indent(), "<leader>uI")
 
-      Snacks.toggle({
-        name = "Git Signs",
-        get = function()
-          -- Read gitsigns only when already loaded, so this toggle never loads it.
-          local gitsigns_config = package.loaded["gitsigns.config"]
-          return gitsigns_config ~= nil and gitsigns_config.config.signcolumn or false
-        end,
-        set = function(state)
-          require("gitsigns").toggle_signs(state)
-        end,
-      }):map("<leader>uG")
+      toggle_key(
+        Snacks.toggle({
+          name = "Git Signs",
+          get = function()
+            -- Read gitsigns only when already loaded, so this toggle never loads it.
+            local gitsigns_config = package.loaded["gitsigns.config"]
+            return gitsigns_config ~= nil and gitsigns_config.config.signcolumn or false
+          end,
+          set = function(state)
+            require("gitsigns").toggle_signs(state)
+          end,
+        }),
+        "<leader>uG"
+      )
 
-      Snacks.toggle.option("hlsearch", { off = false, on = true, name = "Search Highlight" }):map("<leader>uh")
+      toggle_key(Snacks.toggle.option("hlsearch", { off = false, on = true, name = "Search Highlight" }), "<leader>uh")
       if vim.lsp.inlay_hint then
-        Snacks.toggle.inlay_hints():map("<leader>uH")
+        toggle_key(Snacks.toggle.inlay_hints(), "<leader>uH")
       end
 
-      Snacks.toggle.option("relativenumber", { name = "Relative Number" }):map("<leader>ul")
-      Snacks.toggle.line_number():map("<leader>uL")
-      Snacks.toggle.option("spell", { name = "Spelling" }):map("<leader>us")
-      Snacks.toggle.scroll():map("<leader>uS")
-      Snacks.toggle
-        .option("textwidth", { off = 999, on = vim.opt.textwidth:get(), name = "Textwidth Limit" })
-        :map("<leader>ut")
-      Snacks.toggle.treesitter():map("<leader>uT")
-      Snacks.toggle.option("wrap", { name = "Wrap" }):map("<leader>uw")
-      Snacks.toggle.option("list", { name = "Whitespace" }):map("<leader>u<Tab>")
-      Snacks.toggle.option("ignorecase", { name = "Ignore Case" }):map("<leader>uC")
+      toggle_key(Snacks.toggle.option("relativenumber", { name = "Relative Number" }), "<leader>ul")
+      toggle_key(Snacks.toggle.line_number(), "<leader>uL")
+      toggle_key(Snacks.toggle.option("spell", { name = "Spelling" }), "<leader>us")
+      toggle_key(Snacks.toggle.scroll(), "<leader>uS")
+      toggle_key(
+        Snacks.toggle.option("textwidth", { off = 999, on = vim.opt.textwidth:get(), name = "Textwidth Limit" }),
+        "<leader>ut"
+      )
+      toggle_key(Snacks.toggle.treesitter(), "<leader>uT")
+      toggle_key(Snacks.toggle.option("wrap", { name = "Wrap" }), "<leader>uw")
+      toggle_key(Snacks.toggle.option("list", { name = "Whitespace" }), "<leader>u<Tab>")
+      toggle_key(Snacks.toggle.option("ignorecase", { name = "Ignore Case" }), "<leader>uC")
 
-      Snacks.toggle
-        .new({
+      toggle_key(
+        Snacks.toggle.new({
           id = "cursor_guides",
           name = "Cursor Guides",
           get = function()
@@ -311,34 +329,38 @@ return function()
             vim.wo.cursorline = state
             vim.wo.cursorcolumn = state
           end,
-        })
-        :map("<leader>uX")
+        }),
+        "<leader>uX"
+      )
 
-      Snacks.toggle.zoom():map("<leader>uz")
-      Snacks.toggle.zen():map("<leader>uZ")
+      toggle_key(Snacks.toggle.zoom(), "<leader>uz")
+      toggle_key(Snacks.toggle.zen(), "<leader>uZ")
 
-      Snacks.toggle({
-        name = "QuickFix List",
-        get = function()
-          for _, win in pairs(vim.fn.getwininfo()) do
-            if win["quickfix"] == 1 then
-              return true
+      toggle_key(
+        Snacks.toggle({
+          name = "QuickFix List",
+          get = function()
+            for _, win in pairs(vim.fn.getwininfo()) do
+              if win["quickfix"] == 1 then
+                return true
+              end
             end
-          end
-          return false
-        end,
-        set = function(open)
-          if open then
-            vim.cmd("copen")
-            vim.api.nvim_feedkeys([['"]], "im", false)
-          else
-            vim.cmd("cclose")
-          end
-        end,
-      }):map("<leader>uq")
+            return false
+          end,
+          set = function(open)
+            if open then
+              vim.cmd("copen")
+              vim.api.nvim_feedkeys([['"]], "im", false)
+            else
+              vim.cmd("cclose")
+            end
+          end,
+        }),
+        "<leader>uq"
+      )
 
-      Snacks.toggle.profiler():map("<leader>Dpp")
-      Snacks.toggle.profiler_highlights():map("<leader>Dph")
+      toggle_key(Snacks.toggle.profiler(), "<leader>Dpp")
+      toggle_key(Snacks.toggle.profiler_highlights(), "<leader>Dph")
 
       local function pick_cmd_result(picker_opts)
         local git_root = Snacks.git.get_root()

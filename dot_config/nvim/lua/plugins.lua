@@ -619,7 +619,7 @@ return {
         function()
           Snacks.terminal()
         end,
-        desc = "Snacks: which_key_ignore",
+        desc = "Snacks: toggle terminal",
       },
       {
         "<leader>bd",
@@ -1102,29 +1102,6 @@ return {
 
   -- Right after the first screen.
   { src = "https://github.com/nvim-lualine/lualine.nvim", setup = require("setup.lualine") },
-  {
-    src = "https://github.com/folke/which-key.nvim",
-    setup = require("setup.which-key"),
-    keys = {
-      {
-        "<leader>b?",
-        function()
-          -- Scheduled, because a first press before the late batch reaches which-key before its mode state exists.
-          vim.schedule(function()
-            require("which-key").show({ global = false })
-          end)
-        end,
-        desc = "Buffer Local Keymaps (which-key)",
-      },
-      {
-        "<c-w><space>",
-        function()
-          require("which-key").show({ keys = "<c-w>", loop = true })
-        end,
-        desc = "Window Hydra Mode (which-key)",
-      },
-    },
-  },
   { src = "https://github.com/nvim-mini/mini.ai", setup = require("setup.mini-ai") },
   {
     src = "https://github.com/kylechui/nvim-surround",
