@@ -95,7 +95,7 @@ Follow the steps under "Command line Tool or App" and "Agent Skills and Plugins"
 - Skill: its name under `auto` or `manual` in `broccoli.omp.tech_support`, or in `broccoli.omp.engineering` when only an engineering session needs it. A skill named in neither list is absent from the session.
 - A skill whose plain name another plugin holds is named with its prefix, as `omp --profile broccoli skill list` prints it.
 - Shell command the session must refuse: a glob under `broccoli.omp.bash.deny`.
-- `dot_config/agents/pylon-guard/` asks before a `pylon` command only when Pylon's own schema marks it as a change, in every permission mode, through an omp extension and a Claude Code hook that share one policy. Every other `pylon` command runs, so there is no list to maintain. Broccoli Claude sessions deny the claude.ai Pylon connector.
+- `dot_config/agents/pylon-guard/` asks before a `pylon` command only when it replies to a customer, in every permission mode, through an omp extension and a Claude Code hook that share one policy. Every other `pylon` command runs. `pylon-verdict.ts` names the operations that reach a customer. Broccoli Claude sessions deny the claude.ai Pylon connector.
 
 ## Neovim
 
