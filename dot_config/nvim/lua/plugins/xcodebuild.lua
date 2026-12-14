@@ -21,6 +21,20 @@ local function save_current_buffer_breakpoints()
   end
 end
 
+-- Says whether Xcode keeps the project's file list itself. Such a project names folders, not source
+-- files, so the project manager finds no file in it and raises on every lookup.
+local keeps_own_file_list = {}
+local function xcode_keeps_file_list(xcodeproj)
+  if keeps_own_file_list[xcodeproj] == nil then
+    local readable, lines = pcall(vim.fn.readfile, xcodeproj .. "/project.pbxproj")
+    keeps_own_file_list[xcodeproj] = readable
+      and vim.iter(lines):any(function(line)
+        return line:find("PBXFileSystemSynchronizedRootGroup", 1, true) ~= nil
+      end)
+  end
+  return keeps_own_file_list[xcodeproj]
+end
+
 return {
   {
     "wojciech-kulik/xcodebuild.nvim",
@@ -68,6 +82,10 @@ return {
       project_manager = {
         -- Adds a new file to its nearest xcodeproj, for workspaces with more than one project.
         find_xcodeproj = true,
+        should_update_project = function()
+          local xcodeproj = require("xcodebuild.project.config").settings.xcodeproj
+          return not (xcodeproj and xcode_keeps_file_list(xcodeproj))
+        end,
       },
       test_explorer = {
         -- Shows skipped tests, so they read as skipped rather than missing.
@@ -128,7 +146,8 @@ return {
         group = vim.api.nvim_create_augroup("xcodebuild_guess_scheme_when_xcodeproj", { clear = true }),
         pattern = "*.swift",
         callback = function()
-          if not require("xcodebuild.project.config").settings.xcodeproj then
+          local xcodeproj = require("xcodebuild.project.config").settings.xcodeproj
+          if not xcodeproj or xcode_keeps_file_list(xcodeproj) then
             return
           end
           if require("xcodebuild.helpers").validate_project({ requiresXcodeproj = true, silent = true }) then
