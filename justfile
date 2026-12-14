@@ -36,8 +36,8 @@ apply:
 test-espanso-url-menu:
   python3 scripts/test/espanso-url-menu.py
 
-# Run the omp extension specs with Bun, which is what omp runs extensions on.
-test-omp-extensions:
+# Run the omp extension and Claude Code hook specs with Bun, which is what both run on.
+test-agent-hooks:
   bun test scripts/test
 
 # Run the specs for the log that an apply leaves behind.
@@ -47,7 +47,7 @@ test-apply-log:
 # Run all test suites.
 test: test-ci
 
-test-ci: test-espanso-url-menu test-omp-extensions test-apply-log
+test-ci: test-espanso-url-menu test-agent-hooks test-apply-log
 
 # Run the CI gates locally before opening a pull request.
 ship:
