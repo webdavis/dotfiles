@@ -127,7 +127,8 @@
 
 {{- /* A no-op apply emits the live file unchanged, since toYaml reorders every key. */ -}}
 {{- /* The check uses a fresh parse because setValueAtPath mutates the map it gets. */ -}}
-{{- if deepEqual $merged (fromYaml $stdin) -}}
+{{- /* Both sides are compared as JSON because a list built here and the same list read from the file differ in type. */ -}}
+{{- if eq (toJson $merged) (toJson (fromYaml $stdin)) -}}
 {{- $raw -}}
 {{- else -}}
 {{ $merged | toYaml }}
