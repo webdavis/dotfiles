@@ -9,14 +9,12 @@ function M.is_present(name)
   return vim.fn.isdirectory(checkout(name) .. "/lua") == 1
 end
 
--- The lazy.nvim fields that load the plugin from its checkout, and leave it out until an apply has made one.
+-- The packtools fields that load the plugin from its checkout. List it only when `is_present`, because the checkout
+-- is absent until an apply has made one.
 function M.spec(name)
   return {
     dir = checkout(name),
     name = name,
-    enabled = function()
-      return M.is_present(name)
-    end,
   }
 end
 
