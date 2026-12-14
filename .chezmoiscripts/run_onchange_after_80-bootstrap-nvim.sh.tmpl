@@ -3,13 +3,14 @@
 
 set -euo pipefail
 
-# lazy-lock.json {{ include (joinPath $nvim "lock/lazy-lock.json") | sha256sum }}
-# lua/plugins/lsp.lua {{ include (joinPath $nvim "lua/plugins/lsp.lua") | sha256sum }}
-# lua/plugins/treesitter.lua {{ include (joinPath $nvim "lua/plugins/treesitter.lua") | sha256sum }}
+# nvim-pack-lock.json {{ include (joinPath $nvim "lock/nvim-pack-lock.json") | sha256sum }}
+# lua/setup/mason-tool-installer.lua {{ include (joinPath $nvim "lua/setup/mason-tool-installer.lua") | sha256sum }}
+# lua/setup/mason-lspconfig.lua {{ include (joinPath $nvim "lua/setup/mason-lspconfig.lua") | sha256sum }}
+# lua/setup/nvim-treesitter.lua {{ include (joinPath $nvim "lua/setup/nvim-treesitter.lua") | sha256sum }}
 
 {{ includeTemplate "cli-print-style-lib.sh.tmpl" }}
 
-readonly lock_file={{ joinPath $nvim "lock/lazy-lock.json" | quote }}
+readonly lock_file={{ joinPath $nvim "lock/nvim-pack-lock.json" | quote }}
 readonly lock_is_complete={{ joinPath .chezmoi.sourceDir "scripts/nvim-lock-is-complete.sh" | quote }}
 
 readonly fnm_default_node_bin_directory="$HOME/.local/share/fnm/aliases/default/bin"
@@ -45,19 +46,41 @@ nvim_is_installed() {
 }
 
 lock_file_lists_plugins() {
-  jq -e 'type == "object" and length > 0' "$lock_file" >/dev/null 2>&1
+  jq -e '(.plugins | type) == "object" and (.plugins | length) > 0' "$lock_file" >/dev/null 2>&1
 }
 
-# lazy.nvim rewrites the lock file from what it managed to install, and treats one it cannot read as empty.
-# Without these checks a failed restore would shrink the file, and an unreadable file would move every plugin to its newest commit.
+# packtools prints an action's rows as one JSON line on stdout, and exits 1 when a row has a message.
+# On failure this prints each such row as `plugin: message`.
+run_packtools_action() {
+  local action=$1 rows
+  if rows="$(nvim --headless "+lua require('pantry.packtools').json('$action')" +qa 2>/dev/null)"; then
+    return 0
+  fi
+  grep -E '^[[{]' <<<"$rows" | tail -n 1 |
+    jq -r 'if type == "array" then [.[] | select(.message) | "\(.plugin): \(.message)"] | join("; ") else .error end' \
+      2>/dev/null || true
+  return 1
+}
+
+# Neovim drops a plugin's line from the lock file when its install fails, and still exits 0.
+# Without these checks a failed install or restore would shrink the file.
 restore_plugins_to_lockfile() {
-  local lock_before
+  local lock_before failures
   if ! lock_file_lists_plugins; then
     report_line "error[unreadable-lock]: $lock_file is empty or unreadable; plugins were left as they are." >&2
     return 1
   fi
   lock_before="$(<"$lock_file")"
-  nvim --headless "+Lazy! restore" +qa || true
+  if ! failures="$(run_packtools_action restore)"; then
+    printf '%s\n' "$lock_before" >"$lock_file"
+    report_line "error[restore-failed]: ${failures:-packtools did not say why}; the lock file was put back." >&2
+    return 1
+  fi
+  # Deletes plugins no longer listed, so a plugin removed on one machine leaves every other machine's lock too.
+  if ! failures="$(run_packtools_action clean)"; then
+    report_line "error[clean-failed]: ${failures:-packtools did not say why}." >&2
+    return 1
+  fi
   if ! "$lock_is_complete" "$lock_file"; then
     printf '%s\n' "$lock_before" >"$lock_file"
     report_line "error[incomplete-restore]: the restore left the lock file incomplete, so the file was put back." >&2
@@ -65,8 +88,28 @@ restore_plugins_to_lockfile() {
   fi
 }
 
+# packtools prints its health as one JSON line on stdout, while vim.pack prints its progress on stderr.
+health_report() {
+  nvim --headless -c "lua require('pantry.packtools').json('health')" +qa 2>/dev/null | grep '^\[' | tail -n 1
+}
+
+every_plugin_is_installed() {
+  local health missing
+  health="$(health_report || true)"
+  if ! jq -e 'type == "array"' <<<"$health" >/dev/null 2>&1; then
+    report_line "error[no-health]: packtools did not report its health, so the install could not be checked." >&2
+    return 1
+  fi
+  missing="$(jq -r '[.[] | select(.field == "install") | .plugin] | join(" ")' <<<"$health")"
+  if [[ -n $missing ]]; then
+    report_line "error[not-installed]: these plugins did not install: $missing" >&2
+    return 1
+  fi
+}
+
+# The require wakes mason-tool-installer, so its command exists before the late batch would load it.
 install_mason_tools() {
-  nvim --headless "+MasonToolsInstallSync" +qa
+  nvim --headless "+lua require('mason-tool-installer')" "+MasonToolsInstallSync" +qa
 }
 
 main() {
@@ -80,6 +123,7 @@ main() {
 
   report_line "restoring plugins to the lockfile..."
   restore_plugins_to_lockfile
+  every_plugin_is_installed
   report_line "restored plugins."
 
   report_line "installing Mason tools..."
