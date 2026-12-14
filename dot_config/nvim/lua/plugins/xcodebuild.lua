@@ -38,7 +38,7 @@ end
 return {
   {
     "wojciech-kulik/xcodebuild.nvim",
-    commit = "633eb71c0b354581837025581b7261dbe5361226",
+    commit = "45fe63834becbd879c8bff4165f92d1e460cfb46",
     dependencies = {
       "pns",
       "MunifTanjim/nui.nvim",
