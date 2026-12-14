@@ -78,7 +78,11 @@
 {{-   range .broccoli.omp.bash.deny -}}
 {{-     $denyRules = append $denyRules (dict "match" . "approval" "deny") -}}
 {{-   end -}}
-{{-   $firstMatchWins := concat $merged.bash.patterns $denyRules -}}
+{{-   $askRules := list -}}
+{{-   range .broccoli.omp.bash.ask -}}
+{{-     $askRules = append $askRules (dict "match" . "approval" "prompt") -}}
+{{-   end -}}
+{{-   $firstMatchWins := concat $merged.bash.patterns $denyRules $askRules -}}
 {{-   $merged = setValueAtPath (list "bash" "patterns") $firstMatchWins $merged -}}
 {{- else -}}
 {{- /* The personal profile loads standalone skills from its own folder alone, so a skill a plugin also ships loads once. */ -}}

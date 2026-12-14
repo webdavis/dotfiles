@@ -47,6 +47,9 @@ broccoli:
         - "pylon *--base-url*"
         - "*curl *api.retellai.com*"
         - "*retell *--base-url*"
+      ask:
+        - "retell update-*"
+        - "retell delete-*"
     tech_support:
       auto:
         - "chrome-devtools-axi"
