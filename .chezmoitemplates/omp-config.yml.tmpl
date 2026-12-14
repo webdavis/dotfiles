@@ -102,6 +102,7 @@
 {{-   $merged = setValueAtPath (list "modelRoles" "fable") "anthropic/claude-fable-5-2:auto" $merged -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "astra") "openai-codex/gpt-6.3-astra:auto" $merged -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "sol") "openai-codex/gpt-6.2-sol:auto" $merged -}}
+{{-   $merged = setValueAtPath (list "modelRoles" "sonnet") "anthropic/claude-sonnet-5-5:auto" $merged -}}
 {{-   $merged = setValueAtPath (list "cycleOrder") (list "default" "fable" "opus" "smol" "astra" "sol") $merged -}}
 {{- /* Subagents run on these models instead of the session's, so they never spend the small weekly Fable allowance. */ -}}
 {{-   $opus := "anthropic/claude-opus-5-5" -}}
