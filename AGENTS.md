@@ -103,25 +103,25 @@ Follow the steps under "Command line Tool or App" and "Agent Skills and Plugins"
 ### Plugin
 
 - Install:
-  1. Write its lazy.nvim spec in `dot_config/nvim/lua/plugins/`:
-     1. A file named for a topic rather than a plugin takes the plugins of that topic.
-     2. Any other plugin gets its own file, named after its repo without `.nvim`.
-     3. Set `version` only when the README asks for it.
+  1. Add its packtools entry to the list in `dot_config/nvim/lua/plugins.lua`:
+     1. Its setup, if it needs one, goes in `dot_config/nvim/lua/setup/`, in a file named after its repo without `.nvim` that returns the setup function.
+     2. Set `version` only when the README asks for it.
+     3. A plugin that must not load everywhere is still listed everywhere. Gate its `when` or its `setup`, never the entry, or `<leader>Px` deletes it.
   2. `chezmoi apply` that file.
-  3. `nvim --headless "+Lazy! install" +qa` clones it and adds its lock line.
+  3. `nvim --headless +qa` clones it and adds its lock entry.
 - Remove:
-  1. Remove its spec:
-     - File holds only this plugin: `chezmoi destroy --force` it.
-     - File holds others too: delete its table, then `chezmoi apply` the file.
-  2. `nvim --headless "+Lazy! clean" +qa` deletes the clone and its lock line.
+  1. Delete its entry and `chezmoi destroy --force` its setup file, then `chezmoi apply` the list.
+  2. `nvim --headless "+lua require('pantry.packtools').json('clean')" +qa` deletes the clone and its lock entry.
+- Update: `<leader>Pu`, read the changes, then `:write` to apply them or `:quit` to drop them.
+- pantry.nvim is the one plugin outside the list. `dot_config/nvim/lua/setup/pantry.lua` adds it with `vim.pack.add` before packtools starts, because packtools ships in it.
 - Lock file:
-  - `~/.config/nvim/lazy-lock.json` is a link to `dot_config/nvim/lock/lazy-lock.json`, so lazy.nvim writes plugin versions straight into this repo.
+  - `~/.config/nvim/nvim-pack-lock.json` is a link to `dot_config/nvim/lock/nvim-pack-lock.json`, so vim.pack writes plugin versions straight into this repo. Never edit it by hand.
   - The next `chezmoi apply` publishes a changed lock file to `main` in a commit of its own. Leave the file out of other commits.
-  - Undo an update: put the earlier lock back with `git restore dot_config/nvim/lock/lazy-lock.json`, or with `git restore --source <commit> dot_config/nvim/lock/lazy-lock.json` once the update is published and pulled. Then `:Lazy restore`.
+  - Undo an update: put the earlier lock back with `git restore dot_config/nvim/lock/nvim-pack-lock.json`, or with `git restore --source <commit> dot_config/nvim/lock/nvim-pack-lock.json` once the update is published and pulled. Then `<leader>Pr`.
 - Plugin that ships in the repo of a cargo-git program:
   1. Set `nvim_plugin: true` on its entry in `.chezmoidata/system_packages_autoinstall.yaml`. Each apply then keeps a checkout under `~/.local/share/nvim/paired/` on the commit the program was built from.
-  2. Build its spec on `require("custom_api.paired_plugin").spec(<name>)`, as `dot_config/nvim/lua/plugins/pwe.lua` does. It gets no lock line.
-  3. Other specs name it by its plain name in `dependencies`, and use it only when `is_present(<name>)`, because the checkout is absent until an apply has built the program.
+  2. Build its entry on `require("custom_api.paired_plugin").spec(<name>)`, as the pwe entry in `dot_config/nvim/lua/plugins.lua` does, and list it only when `is_present(<name>)`. It is a local folder, so it never reaches vim.pack and gets no lock entry.
+  3. Entries that use it come after it in the list, and use it only when `is_present(<name>)`, because the checkout is absent until an apply has built the program.
 
 ### Config
 
