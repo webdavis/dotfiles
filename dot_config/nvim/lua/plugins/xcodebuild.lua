@@ -35,6 +35,17 @@ local function xcode_keeps_file_list(xcodeproj)
   return keeps_own_file_list[xcodeproj]
 end
 
+-- Says whether the function named above the cursor is a Swift Testing test, marked `@Test`.
+local function is_swift_testing_test(name)
+  local lines = vim.api.nvim_buf_get_lines(0, 0, vim.api.nvim_win_get_cursor(0)[1], false)
+  for index = #lines, 1, -1 do
+    if lines[index]:find("func " .. name .. "(", 1, true) then
+      return (lines[index] .. (lines[index - 1] or "")):find("@Test", 1, true) ~= nil
+    end
+  end
+  return false
+end
+
 return {
   {
     "wojciech-kulik/xcodebuild.nvim",
@@ -155,6 +166,22 @@ return {
           end
         end,
       })
+
+      -- Running the test under the cursor ran nothing for a Swift Testing test, because xcodebuild
+      -- matches such a test only when its name ends in parentheses and the plugin leaves them off.
+      local test_provider = require("xcodebuild.tests.provider")
+      local find_tests = test_provider.find_tests
+      test_provider.find_tests = function(find_opts)
+        local class, tests = find_tests(find_opts)
+        if find_opts.currentTest then
+          for _, test in ipairs(tests) do
+            if is_swift_testing_test(test.name) then
+              test.name = test.name .. "()"
+            end
+          end
+        end
+        return class, tests
+      end
 
       local dap, dapui = require("dap"), require("dapui")
       dapui.setup()
