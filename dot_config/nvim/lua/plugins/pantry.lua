@@ -12,7 +12,7 @@ return {
     linelimit = {},
     focus = {},
     ["sticky-context"] = { heights = { json = 6, yaml = 6 } },
-    yamlect = {},
+    yamlect = { trusted_folders = { "~/workspaces/Ivy/webdavis" } },
     autosave = {
       mode = "off",
       skip = {
