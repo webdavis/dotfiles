@@ -128,6 +128,9 @@ return {
       require("xcodebuild.project.appdata").load_last_report()
       -- Registers the debugger commands, which the ordinary setup path skips.
       require("xcodebuild.integrations.dap").setup()
+      -- Waits ten seconds for the debugger to start listening. On a busy machine it needs longer
+      -- than nvim-dap's default wait, and attaching then fails with a refused connection.
+      require("dap").adapters["lldb-dap"].options = { max_retries = 40 }
 
       -- Reload breakpoints when the project changes, since the plugin reloads only settings and the
       -- report. Gated on the breakpoints file changing, because the loader adds without clearing.
