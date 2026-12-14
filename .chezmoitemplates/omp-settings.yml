@@ -48,7 +48,7 @@ includeWorkspaceTree: false
 input:
   confirmClear: confirm
 live:
-  sleepPrevention: idle
+  sleepPrevention: display
   voice: ember
 mcp:
   renderMarkdownResults: true
@@ -112,7 +112,7 @@ theme:
   dark: titanium
   light: light
 title:
-  icons: boring
+  icons: nf+emoji
 tts:
   localVoice: harper
 tui:
