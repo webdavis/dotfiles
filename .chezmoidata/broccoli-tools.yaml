@@ -40,8 +40,6 @@ broccoli:
           pickKey: "alt+s"
       - package: "@webdavis/omp-quota"
       - package: "@webdavis/omp-personality"
-        settings:
-          default: "terse"
     bash:
       deny:
         - "pylon *--base-url*"
