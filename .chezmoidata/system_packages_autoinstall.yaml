@@ -123,6 +123,7 @@ packages:
         - librsvg
         - livekit
         - luacheck
+        - luajit
         - mas
         - maven
         - mosh
