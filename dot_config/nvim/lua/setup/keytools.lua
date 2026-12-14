@@ -61,6 +61,8 @@ return {
     ["aL"] = "around last",
   },
   labels = { xo = require("setup.mini-ai-labels") },
+  -- trouble takes over Neovim's own quickfix keys on purpose.
+  allow = { "[q", "]q" },
   sticky = { "<c-w>" },
   lists = { ["<leader>b"] = "buffers" },
 }
