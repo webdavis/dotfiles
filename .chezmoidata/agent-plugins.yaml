@@ -85,8 +85,6 @@ plugins:
             pickKey: "alt+s"
         - package: "@webdavis/omp-quota"
         - package: "@webdavis/omp-personality"
-          settings:
-            default: "terse"
       ask:
         - "mcp__workspace_mcp_batch_modify_gmail_message_labels"
         - "mcp__workspace_mcp_check_drive_file_public_access"
