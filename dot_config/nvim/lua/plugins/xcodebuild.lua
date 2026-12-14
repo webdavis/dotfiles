@@ -21,10 +21,35 @@ local function save_current_buffer_breakpoints()
   end
 end
 
+-- Says whether Xcode keeps the project's file list itself. Such a project names folders, not source
+-- files, so the project manager finds no file in it and raises on every lookup.
+local keeps_own_file_list = {}
+local function xcode_keeps_file_list(xcodeproj)
+  if keeps_own_file_list[xcodeproj] == nil then
+    local readable, lines = pcall(vim.fn.readfile, xcodeproj .. "/project.pbxproj")
+    keeps_own_file_list[xcodeproj] = readable
+      and vim.iter(lines):any(function(line)
+        return line:find("PBXFileSystemSynchronizedRootGroup", 1, true) ~= nil
+      end)
+  end
+  return keeps_own_file_list[xcodeproj]
+end
+
+-- Says whether the function named above the cursor is a Swift Testing test, marked `@Test`.
+local function is_swift_testing_test(name)
+  local lines = vim.api.nvim_buf_get_lines(0, 0, vim.api.nvim_win_get_cursor(0)[1], false)
+  for index = #lines, 1, -1 do
+    if lines[index]:find("func " .. name .. "(", 1, true) then
+      return (lines[index] .. (lines[index - 1] or "")):find("@Test", 1, true) ~= nil
+    end
+  end
+  return false
+end
+
 return {
   {
     "wojciech-kulik/xcodebuild.nvim",
-    commit = "633eb71c0b354581837025581b7261dbe5361226",
+    commit = "45fe63834becbd879c8bff4165f92d1e460cfb46",
     dependencies = {
       "pns",
       "MunifTanjim/nui.nvim",
@@ -68,6 +93,10 @@ return {
       project_manager = {
         -- Adds a new file to its nearest xcodeproj, for workspaces with more than one project.
         find_xcodeproj = true,
+        should_update_project = function()
+          local xcodeproj = require("xcodebuild.project.config").settings.xcodeproj
+          return not (xcodeproj and xcode_keeps_file_list(xcodeproj))
+        end,
       },
       test_explorer = {
         -- Shows skipped tests, so they read as skipped rather than missing.
@@ -99,6 +128,9 @@ return {
       require("xcodebuild.project.appdata").load_last_report()
       -- Registers the debugger commands, which the ordinary setup path skips.
       require("xcodebuild.integrations.dap").setup()
+      -- Waits ten seconds for the debugger to start listening. On a busy machine it needs longer
+      -- than nvim-dap's default wait, and attaching then fails with a refused connection.
+      require("dap").adapters["lldb-dap"].options = { max_retries = 40 }
 
       -- Reload breakpoints when the project changes, since the plugin reloads only settings and the
       -- report. Gated on the breakpoints file changing, because the loader adds without clearing.
@@ -128,7 +160,8 @@ return {
         group = vim.api.nvim_create_augroup("xcodebuild_guess_scheme_when_xcodeproj", { clear = true }),
         pattern = "*.swift",
         callback = function()
-          if not require("xcodebuild.project.config").settings.xcodeproj then
+          local xcodeproj = require("xcodebuild.project.config").settings.xcodeproj
+          if not xcodeproj or xcode_keeps_file_list(xcodeproj) then
             return
           end
           if require("xcodebuild.helpers").validate_project({ requiresXcodeproj = true, silent = true }) then
@@ -136,6 +169,22 @@ return {
           end
         end,
       })
+
+      -- Running the test under the cursor ran nothing for a Swift Testing test, because xcodebuild
+      -- matches such a test only when its name ends in parentheses and the plugin leaves them off.
+      local test_provider = require("xcodebuild.tests.provider")
+      local find_tests = test_provider.find_tests
+      test_provider.find_tests = function(find_opts)
+        local class, tests = find_tests(find_opts)
+        if find_opts.currentTest then
+          for _, test in ipairs(tests) do
+            if is_swift_testing_test(test.name) then
+              test.name = test.name .. "()"
+            end
+          end
+        end
+        return class, tests
+      end
 
       local dap, dapui = require("dap"), require("dapui")
       dapui.setup()
