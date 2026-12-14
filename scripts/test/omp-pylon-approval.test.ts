@@ -140,13 +140,14 @@ describe("every Pylon call asks first when Pylon's schema cannot be read", () =>
   });
 });
 
-describe("a Pylon read run with its own environment asks first, since the environment can redirect it", () => {
+describe("a Pylon call that sets its own environment is blocked without asking, since the environment can redirect it", () => {
   test.each([
     "PYLON_BASE_URL=http://localhost:1 pylon issues get --id 1",
     "HTTPS_PROXY=http://localhost:1 pylon issues get --id 1",
+    "export PYLON_BASE_URL=http://localhost:1; pylon issues get --id 1",
   ])("%s", async (command) => {
-    await run(command);
-    expect(questions).toEqual([command]);
+    expect(await run(command, youAnswer(true))).toEqual({ block: true, reason: expect.stringContaining("environment") });
+    expect(questions).toEqual([]);
   });
 });
 

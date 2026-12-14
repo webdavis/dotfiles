@@ -3,7 +3,8 @@ import { simpleCommandsIn } from "./shell-commands.ts";
 
 export type PylonVerdict = "run" | "ask" | "block";
 
-export const BASE_URL_BLOCK_REASON = "A pylon call with --base-url would send the Pylon token to another server.";
+export const BASE_URL_BLOCK_REASON =
+  "A pylon call with --base-url or its own environment could send the Pylon token to another server.";
 
 const TEXT_TOOL_RUNS_A_PROGRAM_WHEN: Record<string, (args: string[]) => boolean> = {
   cat: () => false,
@@ -52,7 +53,7 @@ export function pylonVerdict(script: string, writeOperations: string[][] | null)
     }
     const name = program?.text.slice(program.text.lastIndexOf("/") + 1).toLowerCase();
     if (name === "pylon") {
-      const sendsTheTokenElsewhere = args.some((arg) => arg.text.startsWith("--base-url"));
+      const sendsTheTokenElsewhere = assignments.length > 0 || args.some((arg) => arg.text.startsWith("--base-url"));
       if (sendsTheTokenElsewhere) return "block";
       if (writeOperations === null) {
         verdict = "ask";
@@ -64,11 +65,11 @@ export function pylonVerdict(script: string, writeOperations: string[][] | null)
       );
       const changesPylon =
         couldBeACommandWord || writeOperations.some((words) => containsInOrder(literals, words));
-      const setsItsOwnEnvironment = assignments.length > 0;
-      if ((changesPylon && !asksOnlyForHelp(args)) || setsItsOwnEnvironment) verdict = "ask";
+      if (changesPylon && !asksOnlyForHelp(args)) verdict = "ask";
       continue;
     }
     const words = [...assignments, ...(program ? [program] : []), ...args].map((word) => word.text);
+    if (words.some((text) => text.startsWith("PYLON_BASE_URL="))) return "block";
     mentionsPylon ||= [...words, ...hereDocuments].some((text) => /pylon/i.test(text));
     const textToolRunsAProgram = name === undefined ? () => false : TEXT_TOOL_RUNS_A_PROGRAM_WHEN[name];
     runsAnotherProgram ||= textToolRunsAProgram === undefined || textToolRunsAProgram(args.map((arg) => arg.text));
