@@ -24,6 +24,9 @@ The following modules／files run the show:
 
 > [!NOTE]
 > Most `plugin-specific-keymaps` are defined in their respective plugin files.
+>
+> `g?` lists every key that works in the current buffer, including the buffer's own keys. It replaces which-key's
+> `<leader>b?`.
 
 ## Profiling Neovim Startup Time
 
