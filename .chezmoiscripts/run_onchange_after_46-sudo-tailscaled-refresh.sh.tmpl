@@ -1,0 +1,46 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env bash
+# update: {{ include ".chezmoitemplates/tailscaled-refresh-update.sh.tmpl" | sha256sum }}
+# sudoers: {{ include ".chezmoitemplates/tailscaled-refresh-sudoers.tmpl" | sha256sum }}
+
+set -euo pipefail
+
+{{ includeTemplate "cli-print-style-lib.sh.tmpl" }}
+
+{{ includeTemplate "sudo-session.sh.tmpl" }}
+
+readonly admin_dir="/usr/local/libexec/tailscaled-refresh"
+readonly sudoers_file="/etc/sudoers.d/tailscaled-refresh"
+
+write_rendered_files() {
+  local staging=$1
+  cat >"$staging/update" <<'TAILSCALED_REFRESH_UPDATE'
+{{ includeTemplate "tailscaled-refresh-update.sh.tmpl" . }}
+TAILSCALED_REFRESH_UPDATE
+  cat >"$staging/sudoers" <<'TAILSCALED_REFRESH_SUDOERS'
+{{ includeTemplate "tailscaled-refresh-sudoers.tmpl" . }}
+TAILSCALED_REFRESH_SUDOERS
+  visudo -c -q -f "$staging/sudoers"
+}
+
+install_admin_files() {
+  local staging=$1
+  sudo install -d -m 755 -o root -g wheel "$admin_dir"
+  sudo install -m 755 -o root -g wheel "$staging/update" "$admin_dir/update"
+  sudo install -m 440 -o root -g wheel "$staging/sudoers" "$sudoers_file"
+}
+
+main() {
+  local staging
+  report_section 'tailscale' 'admin-owned daemon updater and its sudoers rule'
+  staging=$(mktemp -d)
+  write_rendered_files "$staging"
+  authenticate_sudo_once
+  report_line "installing the updater and the sudoers rule..."
+  install_admin_files "$staging"
+  rm -rf "$staging"
+  report_line "installed."
+}
+
+main "$@"
+{{ end -}}
