@@ -1,0 +1,52 @@
+{{ if eq .chezmoi.os "darwin" -}}
+{{ if .packages.macos.nix -}}
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+{{ includeTemplate "cli-print-style-lib.sh.tmpl" }}
+
+readonly nix_bin="/nix/var/nix/profiles/default/bin/nix"
+
+readonly declared_packages=(
+{{- range .packages.macos.nix }}
+  {{ . | quote }}
+{{- end }}
+)
+
+nix_is_installed() {
+  [[ -x $nix_bin ]]
+}
+
+package_is_in_profile() {
+  local package=$1
+  "$nix_bin" profile list --json | jq --exit-status --arg package "$package" '.elements | has($package)' >/dev/null
+}
+
+add_package_to_profile() {
+  local package=$1
+  "$nix_bin" profile add "nixpkgs#$package"
+}
+
+main() {
+  report_section 'nix' 'profile packages'
+
+  if ! nix_is_installed; then
+    report_line 'error[missing-tool]: nix is not installed; no packages were added.' >&2
+    exit 1
+  fi
+
+  local package
+  for package in "${declared_packages[@]}"; do
+    if package_is_in_profile "$package"; then
+      report_line "$package is already in the profile, skipping."
+      continue
+    fi
+    add_package_to_profile "$package"
+    report_line "added $package."
+  done
+}
+
+main "$@"
+{{ end -}}
+{{ end -}}
