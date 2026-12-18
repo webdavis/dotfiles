@@ -106,6 +106,7 @@ rex.unbind("cmd+.", "client.sidebar.activity.toggle")
 rex.unbind("shift+cmd+.", "client.notice.dismiss")
 rex.unbind("cmd+n", "session.new")
 rex.unbind("shift+cmd+=", "client.font.increase")
+rex.unbind("ctrl+cmd+f", "client.window.fullscreen.toggle")
 
 rex.bind("shift+cmd+h", "pane.move.left")
 rex.bind("shift+cmd+l", "pane.move.right")
