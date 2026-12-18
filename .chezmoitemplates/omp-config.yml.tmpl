@@ -59,6 +59,7 @@
 {{- $merged = setValueAtPath (list "modelRoles" "astra") "openai-codex/gpt-6.3-astra:auto" $merged -}}
 {{- $merged = setValueAtPath (list "modelRoles" "sol") "openai-codex/gpt-6.2-sol:auto" $merged -}}
 {{- $merged = setValueAtPath (list "modelRoles" "sonnet") "anthropic/claude-sonnet-5-5:auto" $merged -}}
+{{- $merged = setValueAtPath (list "modelRoles" "fable") "anthropic/claude-fable-5-2:auto" $merged -}}
 
 {{- /* The Broccoli profile allows the tech support skills alone. A session start names the full list for its plugin folders. */ -}}
 {{- if eq (get . "ompProfile" | default "") "broccoli" -}}
@@ -70,10 +71,9 @@
 {{-   $merged = setValueAtPath (list "modelRoles" "advisor") "openai-codex/gpt-6.1-terra" $merged -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "slow") "openai-codex/gpt-6.2-sol:high" $merged -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "tiny") "anthropic/claude-haiku-5-5" $merged -}}
-{{- /* The Broccoli profile has no Fable access, so Sonnet is its default and Opus plans. */ -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "default") "anthropic/claude-sonnet-5-5" $merged -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "plan") "anthropic/claude-opus-5-5:high" $merged -}}
-{{-   $merged = setValueAtPath (list "cycleOrder") (list "default" "opus" "sonnet" "smol" "astra" "sol") $merged -}}
+{{-   $merged = setValueAtPath (list "cycleOrder") (list "default" "fable" "opus" "sonnet" "smol" "astra" "sol") $merged -}}
 {{- /* omp runs every MCP tool unasked, so each tool on a server's ask list gets a rule that asks on every call. */ -}}
 {{-   range $session := list "tech_support" "engineering" -}}
 {{-     $plugin := printf "broccoli-%s" (replace "_" "-" $session) -}}
@@ -107,7 +107,6 @@
 {{-   $merged = setValueAtPath (list "modelRoles" "slow") "openai-codex/gpt-6.3-astra:persistent" $merged -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "advisor") "openai-codex/gpt-6.3-astra:medium" $merged -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "tiny") "anthropic/claude-haiku-5-5:auto" $merged -}}
-{{-   $merged = setValueAtPath (list "modelRoles" "fable") "anthropic/claude-fable-5-2:auto" $merged -}}
 {{-   $merged = setValueAtPath (list "cycleOrder") (list "default" "fable" "opus" "sonnet" "smol" "astra" "sol") $merged -}}
 {{- /* Subagents run on these models instead of the session's, so they never spend the small weekly Fable allowance. */ -}}
 {{-   $opus := "anthropic/claude-opus-5-5" -}}
