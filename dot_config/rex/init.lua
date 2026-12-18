@@ -15,10 +15,10 @@ rex.bind("ctrl+d>shift+n", "client.tab.move", { direction = "forward" })
 rex.bind("ctrl+d>shift+p", "client.tab.move", { direction = "backward" })
 rex.bind("ctrl+d>alt+n", "client.tab.rename")
 rex.bind("ctrl+d>,", "client.tab.rename")
-rex.bind("ctrl+d>ctrl+n", "client.tab.new")
+rex.bind("ctrl+d>c", "client.tab.new")
 
-rex.bind("ctrl+d>]", "session.next")
-rex.bind("ctrl+d>[", "session.previous")
+rex.bind("ctrl+d>shift+0", "session.next")
+rex.bind("ctrl+d>shift+9", "session.previous")
 rex.bind("ctrl+d>alt+[", "session.rename")
 rex.bind("ctrl+d>ctrl+,", "session.rename")
 rex.bind("ctrl+d>ctrl+[", "session.new")
@@ -40,7 +40,7 @@ rex.bind("ctrl+d>f", "pane.new_floating")
 rex.bind("ctrl+d>x", "pane.close")
 rex.bind("ctrl+d>shift+x", "client.tab.close")
 rex.bind("ctrl+d>alt+x", "session.close")
-rex.bind("ctrl+d>c", "pane.copy_mode.enter")
+rex.bind("ctrl+d>[", "pane.copy_mode.enter")
 rex.action({
   name = "enter_copy_mode_and_search",
   title = "Enter Copy Mode and Search",
