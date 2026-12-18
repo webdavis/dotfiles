@@ -122,7 +122,6 @@ rex.bind("cmd+m", "pane.move_to_tab")
 rex.bind("shift+cmd+m", "pane.move_to_new_tab")
 rex.bind("cmd+n", "pane.split.auto")
 rex.bind("shift+cmd+n", "client.tab.new")
-rex.bind("ctrl+cmd+n", "session.new")
 rex.bind("cmd+f", "pane.float")
 rex.bind("shift+cmd+f", "pane.new_floating")
 rex.bind("shift+cmd+space", "pane.minimize_floating")
@@ -148,8 +147,8 @@ rex.bind("shift+cmd+p", "pane.go_to")
 rex.bind("cmd+'", "pane.rename")
 rex.bind("shift+cmd+'", "client.tab.rename")
 rex.bind("ctrl+cmd+'", "session.rename")
-rex.bind("shift+cmd+o", "client.prompt.previous")
-rex.bind("shift+cmd+i", "client.prompt.next")
+rex.bind("ctrl+cmd+p", "client.prompt.previous")
+rex.bind("ctrl+cmd+n", "client.prompt.next")
 rex.action({
   name = "smart_paste",
   title = "Paste (raw text in omp)",
