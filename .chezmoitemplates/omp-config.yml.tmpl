@@ -1,26 +1,20 @@
-{{- /* omp rewrites its config file at runtime, so this overlays the declared settings on the live file. */ -}}
-{{- /* Every omp profile includes this, so each one starts from the same settings. */ -}}
 {{- $raw := index .chezmoi "stdin" | default "" -}}
 {{- $stdin := $raw | trim -}}
 {{- $merged := fromYaml $stdin -}}
-{{- /* fromYaml gives nil or a string for a non-mapping file, and setValueAtPath errors on either. */ -}}
 {{- if ne (kindOf $merged) "map" -}}
 {{-   $merged = dict -}}
 {{- end -}}
-{{- /* Later lines win over these, and a setting declared in neither place keeps its live value. */ -}}
 {{- $merged = mergeOverwrite $merged (includeTemplate "omp-settings.yml" . | fromYaml) -}}
 
 {{- $merged = setValueAtPath (list "tools" "approvalMode") "yolo" $merged -}}
-{{- /* The rules start empty on every render, so a rule the repository no longer declares leaves the live file. */ -}}
 {{- $merged = setValueAtPath (list "tools" "approval") dict $merged -}}
 
-{{- /* Both rules are needed: the first matches a bare rm, the second rm with arguments. */ -}}
+{{- /* "rm" matches only a bare rm, and "rm *" only rm with arguments. */ -}}
 {{- $merged = setValueAtPath (list "bash" "patterns") (list
     (dict "match" "rm" "approval" "deny")
     (dict "match" "rm *" "approval" "deny")) $merged -}}
 {{- $merged = setValueAtPath (list "bash" "gitGuard") false $merged -}}
 
-{{- /* Tool problem reports and traces stay on this Mac. */ -}}
 {{- $merged = setValueAtPath (list "dev" "autoqa") false $merged -}}
 {{- $merged = setValueAtPath (list "telemetry" "otlpExportEnabled") false $merged -}}
 {{- $merged = setValueAtPath (list "providers" "openai-codex" "daybreak") true $merged -}}
@@ -30,12 +24,10 @@
 
 {{- $merged = setValueAtPath (list "symbolPreset") "unicode" $merged -}}
 {{- $merged = setValueAtPath (list "tui" "vimMode") true $merged -}}
-{{- /* Reasoning and tool calls stay hidden until their toggle key shows them, and no stats row follows a reply. */ -}}
 {{- $merged = setValueAtPath (list "hideThinkingBlock") true $merged -}}
 {{- $merged = setValueAtPath (list "display" "hideToolActivity") true $merged -}}
 {{- $merged = setValueAtPath (list "display" "showTokenUsage") false $merged -}}
 {{- $merged = setValueAtPath (list "display" "showTurnTime") false $merged -}}
-{{- /* A divider marks a turn that paid full price because the prompt cache missed. */ -}}
 {{- $merged = setValueAtPath (list "display" "cacheMissMarker") true $merged -}}
 {{- $merged = setValueAtPath (list "error" "notify") "on" $merged -}}
 
@@ -44,16 +36,13 @@
 {{- $merged = setValueAtPath (list "checkpoint" "enabled") true $merged -}}
 {{- $merged = setValueAtPath (list "advisor" "enabled") false $merged -}}
 
-{{- /* A long idle session shrinks before its prompt cache expires, so the next message re-sends less. */ -}}
 {{- $merged = setValueAtPath (list "compaction" "idleEnabled") true $merged -}}
 {{- $merged = setValueAtPath (list "lsp" "diagnosticsOnEdit") true $merged -}}
 {{- $merged = setValueAtPath (list "task" "enableLsp") true $merged -}}
-{{- /* A subagent can work in its own copy of the checkout, and a fan-out stops at eight subagents. */ -}}
 {{- $merged = setValueAtPath (list "task" "isolation" "enabled") true $merged -}}
-{{- /* The limit is parsed from YAML so that it equals the live file's number, which keeps a no-op apply a no-op. */ -}}
+{{- /* fromYaml gives this 8 the live file's number type, so an unchanged file shows no diff. */ -}}
 {{- $merged = setValueAtPath (list "task" "maxConcurrency") (fromYaml "8") $merged -}}
 {{- $merged = setValueAtPath (list "defaultThinkingLevel") "auto" $merged -}}
-{{- /* Both profiles share these model roles. */ -}}
 {{- $merged = setValueAtPath (list "modelRoles" "smol") "anthropic/claude-haiku-5-5:medium" $merged -}}
 {{- $merged = setValueAtPath (list "modelRoles" "opus") "anthropic/claude-opus-5-5:auto" $merged -}}
 {{- $merged = setValueAtPath (list "modelRoles" "astra") "openai-codex/gpt-6.3-astra:auto" $merged -}}
@@ -61,13 +50,11 @@
 {{- $merged = setValueAtPath (list "modelRoles" "sonnet") "anthropic/claude-sonnet-5-5:auto" $merged -}}
 {{- $merged = setValueAtPath (list "modelRoles" "fable") "anthropic/claude-fable-5-2:auto" $merged -}}
 
-{{- /* The Broccoli profile allows the tech support skills alone. A session start names the full list for its plugin folders. */ -}}
 {{- if eq (get . "ompProfile" | default "") "broccoli" -}}
 {{-   $skills := .broccoli.omp.tech_support -}}
 {{-   $merged = setValueAtPath (list "skills" "includeSkills") (concat $skills.auto $skills.manual | sortAlpha) $merged -}}
 {{-   $merged = setValueAtPath (list "skills" "manualSkills") ($skills.manual | sortAlpha) $merged -}}
 {{-   $merged = setValueAtPath (list "compaction" "thresholdTokens") (fromYaml "200000") $merged -}}
-{{- /* The Broccoli advisor runs on the personal ChatGPT login, so its reviews spend no work usage. */ -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "advisor") "openai-codex/gpt-6.1-terra" $merged -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "slow") "openai-codex/gpt-6.2-sol:high" $merged -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "tiny") "anthropic/claude-haiku-5-5" $merged -}}
@@ -79,13 +66,11 @@
         "task" $sonnet "reviewer" $sonnet "code-reviewer" $sonnet "test-engineer" $sonnet
         "security-auditor" $sonnet "security-reviewer" $sonnet "web-performance-auditor" $sonnet
         "scout" $sonnet "sonic" $sonnet) $merged -}}
-{{- /* omp runs every MCP tool unasked, so each tool on a server's ask list gets a rule that asks on every call. */ -}}
 {{-   range $session := list "tech_support" "engineering" -}}
 {{-     $plugin := printf "broccoli-%s" (replace "_" "-" $session) -}}
 {{-     range $server, $settings := get (index $.broccoli $session) "mcp_servers" | default dict -}}
 {{-       range get $settings "ask" | default list -}}
 {{-         $tool := includeTemplate "omp-mcp-tool-name.tmpl" (dict "server" (printf "%s:%s" $plugin $server) "tool" .) -}}
-{{- /* The Heimdall extension checks the operation tier because this tool serves both reads and writes. */ -}}
 {{-         if eq $tool "mcp__broccoli_tech_support_heimdall_invoke_operation" }}{{ continue }}{{ end -}}
 {{-         $merged = setValueAtPath (list "tools" "approval" $tool) "prompt" $merged -}}
 {{-       end -}}
@@ -102,7 +87,7 @@
 {{-   $firstMatchWins := concat $merged.bash.patterns $denyRules $askRules -}}
 {{-   $merged = setValueAtPath (list "bash" "patterns") $firstMatchWins $merged -}}
 {{- else -}}
-{{- /* The personal profile loads standalone skills from its own folder alone, so a skill a plugin also ships loads once. */ -}}
+{{- /* Off so that a skill a plugin also ships loads once. */ -}}
 {{-   $merged = setValueAtPath (list "skills" "enableAgentsUser") false $merged -}}
 {{-   $derived := includeTemplate "agent-derived.json.tmpl" . | fromJson -}}
 {{-   $merged = setValueAtPath (list "skills" "manualSkills") (concat $derived.on_demand_claude $derived.on_demand_omp | uniq | sortAlpha) $merged -}}
@@ -113,7 +98,6 @@
 {{-   $merged = setValueAtPath (list "modelRoles" "advisor") "openai-codex/gpt-6.3-astra:medium" $merged -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "tiny") "anthropic/claude-haiku-5-5:auto" $merged -}}
 {{-   $merged = setValueAtPath (list "cycleOrder") (list "default" "fable" "opus" "sonnet" "smol" "astra" "sol") $merged -}}
-{{- /* Subagents run on these models instead of the session's, so they never spend the small weekly Fable allowance. */ -}}
 {{-   $opus := "anthropic/claude-opus-5-5" -}}
 {{-   $merged = setValueAtPath (list "task" "agentModelOverrides") (dict
         "task" $opus "reviewer" $opus "code-reviewer" $opus "test-engineer" $opus
@@ -123,23 +107,20 @@
         "provider" "anthropic"
         "account" (dict "accountId" "49df6a40-b594-41c9-823a-8018ea954825")
         "priority" (fromYaml "10"))) $merged -}}
-{{- /* A Claude usage limit moves the session to Codex until the limit clears. */ -}}
 {{-   $merged = setValueAtPath (list "retry" "fallbackChains") (dict "anthropic/*" (list "openai-codex/gpt-6.2-sol")) $merged -}}
-{{- /* omp asks before each call to an extension's tool, so each tool on an extension's allow list gets a rule that lets it run. */ -}}
+{{- /* omp asks before running an extension's tool unless a rule allows it. */ -}}
 {{-   range .plugins.harnesses.omp.extensions -}}
 {{-     range get . "allow" | default list -}}
 {{-       $merged = setValueAtPath (list "tools" "approval" .) "allow" $merged -}}
 {{-     end -}}
 {{-   end -}}
-{{- /* Each tool on the ask list gets a rule that asks on every call. */ -}}
 {{-   range get .plugins.harnesses.omp "ask" | default list -}}
 {{-     $merged = setValueAtPath (list "tools" "approval" .) "prompt" $merged -}}
 {{-   end -}}
 {{- end -}}
 
-{{- /* A no-op apply emits the live file unchanged, since toYaml reorders every key. */ -}}
-{{- /* The check uses a fresh parse because setValueAtPath mutates the map it gets. */ -}}
-{{- /* Both sides are compared as JSON because a list built here and the same list read from the file differ in type. */ -}}
+{{- /* An unchanged file is printed as is, because toYaml would reorder its keys. */ -}}
+{{- /* The live file is parsed again because setValueAtPath changed the first parse in place. */ -}}
 {{- if eq (toJson $merged) (toJson (fromYaml $stdin)) -}}
 {{- $raw -}}
 {{- else -}}
