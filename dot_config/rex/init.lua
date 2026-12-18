@@ -230,6 +230,25 @@ rex.action({
 })
 rex.bind("ctrl+d>u", "sesh_url")
 
+local omp = "/opt/homebrew/bin/omp"
+local omp_flags = {
+  ["--profile"] = { "keep", values = 1 },
+  ["--plugin-dir"] = { "keep", values = 1 },
+  ["--config"] = { "keep", values = 1 },
+  ["--skills"] = { "keep", values = 1 },
+  ["--model"] = { "keep", values = 1 },
+  ["--thinking"] = { "keep", values = 1 },
+  ["--resume"] = { "drop", values = "optional" },
+  ["-r"] = { "drop", values = "optional" },
+  ["--continue"] = "drop",
+  ["-c"] = "drop",
+}
+rex.set("resume.trust.omp", {
+  command = { omp, "--restore", rex.match.under("~/.omp") },
+  flags = omp_flags,
+})
+rex.set("resume.trust.omp_new", { command = { omp }, flags = omp_flags })
+
 local pwe_loaded, pwe = pcall(require, "pwe")
 if pwe_loaded then
   pwe.setup({ send_after = "ctrl+d" })
