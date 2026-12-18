@@ -164,6 +164,43 @@ rex.action({
 })
 rex.bind("cmd+v", "smart_paste")
 
+local sesh = "/opt/homebrew/bin/sesh"
+local rex_folder = os.getenv("HOME")
+  .. "/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS"
+local sesh_path = "/opt/homebrew/bin:/usr/bin:/bin:" .. rex_folder
+
+local function sesh_popup(ctx, args, bounds)
+  local opened, failure = rex.session.new_layer({
+    bounds = bounds,
+    focus = true,
+    layout = rex.layout.block({
+      flavor = "com.superlogical.terminal.shell",
+      options = {
+        command = {
+          "/usr/bin/env",
+          "PATH=" .. sesh_path,
+          "SESH_REX_CLIENT=" .. (ctx.client_id or ""),
+          sesh,
+          unpack(args),
+        },
+        shell = "none",
+      },
+    }),
+  })
+  if opened == nil then
+    error(failure, 0)
+  end
+end
+
+rex.action({
+  name = "sesh_pick",
+  title = "Sesh Picker",
+  run = function(ctx)
+    sesh_popup(ctx, { "picker" }, { 0.1, 0.1, 0.8, 0.8 })
+  end,
+})
+rex.bind("ctrl+d>s", "sesh_pick")
+
 local pwe_loaded, pwe = pcall(require, "pwe")
 if pwe_loaded then
   pwe.setup({ send_after = "ctrl+d" })
