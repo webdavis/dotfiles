@@ -74,6 +74,11 @@
 {{-   $merged = setValueAtPath (list "modelRoles" "default") "anthropic/claude-sonnet-5-5" $merged -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "plan") "anthropic/claude-opus-5-5:high" $merged -}}
 {{-   $merged = setValueAtPath (list "cycleOrder") (list "default" "fable" "opus" "sonnet" "smol" "astra" "sol") $merged -}}
+{{-   $sonnet := "anthropic/claude-sonnet-5-5:medium" -}}
+{{-   $merged = setValueAtPath (list "task" "agentModelOverrides") (dict
+        "task" $sonnet "reviewer" $sonnet "code-reviewer" $sonnet "test-engineer" $sonnet
+        "security-auditor" $sonnet "security-reviewer" $sonnet "web-performance-auditor" $sonnet
+        "scout" $sonnet "sonic" $sonnet) $merged -}}
 {{- /* omp runs every MCP tool unasked, so each tool on a server's ask list gets a rule that asks on every call. */ -}}
 {{-   range $session := list "tech_support" "engineering" -}}
 {{-     $plugin := printf "broccoli-%s" (replace "_" "-" $session) -}}
