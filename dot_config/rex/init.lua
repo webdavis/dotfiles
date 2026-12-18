@@ -39,7 +39,7 @@ rex.bind("ctrl+d>f", "pane.new_floating")
 
 rex.bind("ctrl+d>x", "pane.close")
 rex.bind("ctrl+d>shift+x", "client.tab.close")
-rex.bind("ctrl+d>alt+x", "session.close")
+rex.bind("ctrl+d>ctrl+x", "session.close")
 rex.bind("ctrl+d>[", "pane.copy_mode.enter")
 rex.action({
   name = "enter_copy_mode_and_search",
