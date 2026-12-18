@@ -50,6 +50,7 @@ rex.action({
   end,
 })
 rex.bind("ctrl+d>/", "enter_copy_mode_and_search")
+rex.bind("ctrl+d>shift+/", "client.key_hints.show")
 rex.bind("ctrl+d>shift+r", "client.config.reload")
 rex.bind("ctrl+d>shift+u", "client.quick_look")
 
