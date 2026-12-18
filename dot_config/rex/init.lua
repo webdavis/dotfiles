@@ -48,7 +48,7 @@ rex.action({
 })
 rex.bind("ctrl+d>/", "enter_copy_mode_and_search")
 rex.bind("ctrl+d>shift+r", "client.config.reload")
-rex.bind("ctrl+d>u", "client.quick_look")
+rex.bind("ctrl+d>shift+u", "client.quick_look")
 
 rex.mode("resize", { exclusive = true })
 rex.bind("ctrl+d>r", "client.mode.enter", { name = "resize" })
@@ -200,6 +200,34 @@ rex.action({
   end,
 })
 rex.bind("ctrl+d>s", "sesh_pick")
+
+local function sesh_output(ctx, args)
+  local result = rex.exec({ sesh, unpack(args) }, {
+    env = {
+      HOME = os.getenv("HOME"),
+      PATH = sesh_path,
+      REX_BLOCK = ctx.block_id or "rex",
+      SESH_REX_CLIENT = ctx.client_id or "",
+    },
+    timeout = 10,
+  })
+  if result == nil or not result.ok then
+    error(result and result.stderr or ("sesh " .. args[1] .. " failed"), 0)
+  end
+  return result.stdout
+end
+
+rex.action({
+  name = "sesh_url",
+  title = "Sesh Open URLs",
+  run = function(ctx)
+    if sesh_output(ctx, { "url", "--list", "--history", "2000" }):match("^%s*$") then
+      error("No URLs in this pane", 0)
+    end
+    sesh_popup(ctx, { "url", "--history", "2000" }, { 0.25, 0.1, 0.5, 0.8 })
+  end,
+})
+rex.bind("ctrl+d>u", "sesh_url")
 
 local pwe_loaded, pwe = pcall(require, "pwe")
 if pwe_loaded then
