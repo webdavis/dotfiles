@@ -14,6 +14,8 @@ set -euo pipefail
 
 {{ includeTemplate "cli-print-style-lib.sh.tmpl" }}
 
+{{ includeTemplate "sudo-session.sh.tmpl" }}
+
 readonly folders_root="$HOME/.config/agents"
 readonly folders=(broccoli-tech-support broccoli-engineering)
 readonly fnm_default_node_bin_directory="$HOME/.local/share/fnm/aliases/default/bin"
@@ -22,6 +24,9 @@ readonly install_dir="$HOME/.local/bin"
 readonly entries={{ join "\n" $entries | squote }}
 readonly uv_tools={{ join "\n" $work.uv | squote }}
 readonly npm_packages={{ join "\n" (index $work.fnm 0).packages | squote }}
+readonly oneleet_app="/Applications/Oneleet.app"
+readonly oneleet_package_url="https://api.oneleet.com/api/v1/agent/installers/macos"
+readonly oneleet_signer="Developer ID Installer: Oneleet Inc. (S3965T6BV3)"
 
 section_is_printed=no
 failure_count=0
@@ -237,6 +242,37 @@ install_shovels() {
   PATH="$install_dir:$PATH" SHOVELS_INSTALL_DIR="$install_dir" install_downloaded_cli shovels https://shovels.ai/install.sh sh
 }
 
+oneleet_is_installed() {
+  [[ -d $oneleet_app ]]
+}
+
+package_is_signed_by_oneleet() {
+  spctl -a -vv -t install "$1" 2>&1 | grep -Fx "origin=$oneleet_signer" >/dev/null
+}
+
+install_oneleet_package() {
+  authenticate_sudo_once && sudo installer -pkg "$1" -target / && oneleet_is_installed
+}
+
+install_oneleet() {
+  local directory package
+  if oneleet_is_installed; then
+    return
+  fi
+  directory="$(mktemp -d)"
+  package="$directory/Oneleet.pkg"
+  if ! curl --proto '=https' -fsSL "$oneleet_package_url" -o "$package"; then
+    report_failure "error[download-failed]: could not download $oneleet_package_url; Oneleet was not installed."
+  elif ! package_is_signed_by_oneleet "$package"; then
+    report_failure "error[verification-failed]: the Oneleet package is not signed by $oneleet_signer; Oneleet was not installed."
+  elif install_oneleet_package "$package"; then
+    report_change "installed Oneleet. Open Oneleet to connect this device."
+  else
+    report_failure "error[install-failed]: the Oneleet installer failed; the next apply retries."
+  fi
+  trash "$directory"
+}
+
 main() {
   PATH="$fnm_default_node_bin_directory:$PATH"
   sync_skill_folders
@@ -247,6 +283,7 @@ main() {
   install_vapi
   install_braintrust
   install_shovels
+  install_oneleet
   if ((failure_count > 0)); then
     exit 1
   fi
