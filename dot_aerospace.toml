@@ -3,6 +3,7 @@ config-version = 2
 start-at-login = true
 automatically-unhide-macos-hidden-apps = false
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+on-mode-changed = 'exec-and-forget open -g hammerspoon://binding-mode'
 exec-on-workspace-change = ['/bin/sh', '-c', 'open -g "hammerspoon://workspace?name=$AEROSPACE_FOCUSED_WORKSPACE"']
 
 # Starts JankyBorders, which draws a colored border around each window.

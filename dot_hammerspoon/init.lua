@@ -1,5 +1,6 @@
 require("hs.ipc")
 local workspaceNames = require("workspace")
+require("resize")
 
 if not hs.autoLaunch() then
   hs.autoLaunch(true)
