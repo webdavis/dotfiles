@@ -47,8 +47,8 @@ default-root-container-orientation = 'auto' # Wide monitors lay windows side by 
 
     alt-ctrl-cmd-p = 'exec-and-forget open -a KeePassXC'
     alt-ctrl-cmd-shift-backtick = 'exec-and-forget open -na Brave\ Browser --args --incognito'
-    alt-ctrl-cmd-shift-semicolon = 'exec-and-forget open -a Ghostty'
-    alt-ctrl-cmd-shift-enter = 'exec-and-forget open -na Ghostty'
+    alt-ctrl-cmd-shift-semicolon = 'exec-and-forget open -a Rex'
+    alt-ctrl-cmd-shift-enter = 'exec-and-forget "$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex" -C "$(hostname -s)" do client.quick_terminal.toggle'
     alt-ctrl-cmd-shift-a = 'exec-and-forget open -a Activity\ Monitor'
     alt-ctrl-cmd-shift-b = 'exec-and-forget open -a Dia --args --remote-debugging-port=9222 --enable-applescript-javascript'
     alt-ctrl-cmd-b = "exec-and-forget pgrep -xq Dia && osascript -e 'tell application \"Dia\" to make new window' -e 'tell application \"Dia\" to activate' || open -a Dia --args --remote-debugging-port=9222 --enable-applescript-javascript"

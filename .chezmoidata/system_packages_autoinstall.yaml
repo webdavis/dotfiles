@@ -208,7 +208,6 @@ packages:
         - font-fira-code-nerd-font
         - font-symbols-only-nerd-font
         - gcloud-cli
-        - ghostty
         - gitbutler
         - karabiner-elements
         - keepassxc
