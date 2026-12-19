@@ -1,0 +1,99 @@
+{
+  "profiles": [
+    {
+      "complex_modifications": {
+        "parameters": {
+          "basic.simultaneous_threshold_milliseconds": 30,
+          "basic.to_delayed_action_delay_milliseconds": 200,
+          "basic.to_if_alone_timeout_milliseconds": 200,
+          "basic.to_if_held_down_threshold_milliseconds": 100
+        },
+        "rules": [
+          {
+            "description": "Hold Tab for Hyper, add Cmd to move or Ctrl to join.",
+            "manipulators": [
+              {
+                "from": {
+                  "key_code": "tab",
+                  "modifiers": { "optional": ["any"] }
+                },
+                "to_if_alone": [{ "key_code": "tab" }],
+                "to_if_held_down": [{ "set_variable": { "name": "tab_layer", "value": 1 } }],
+                "to_after_key_up": [{ "set_variable": { "name": "tab_layer", "value": 0 } }],
+                "type": "basic"
+              },
+{{- range $modifier, $keys := dict "command" "bchjklerp123456789" "control" "hjkl" }}
+{{- range $key := splitList "" $keys }}
+              {
+                "type": "basic",
+                "conditions": [{ "type": "variable_if", "name": "tab_layer", "value": 1 }],
+                "from": { "key_code": "{{ $key }}", "modifiers": { "mandatory": ["{{ $modifier }}"] } },
+                "to": [{ "key_code": "{{ $key }}", "modifiers": ["left_option", "left_control", "{{ if eq $modifier "command" }}left_command{{ else }}left_shift{{ end }}"] }]
+              },
+{{- end }}
+{{- end }}
+{{- $keys := concat (splitList "" "abcdefghijklmnopqrstuvwxyz0123456789") (list "spacebar" "return_or_enter" "grave_accent_and_tilde" "semicolon" "equal_sign" "hyphen" "open_bracket" "close_bracket" "backslash" "quote" "home" "end" "page_up" "page_down" "up_arrow" "down_arrow" "left_arrow" "right_arrow" "delete_or_backspace" "escape") }}
+{{- range $key := concat $keys (list "period" "comma" "slash") }}
+{{- range $modifier := list "command" "control" }}
+              {
+                "type": "basic",
+                "conditions": [{ "type": "variable_if", "name": "tab_layer", "value": 1 }],
+                "from": { "key_code": "{{ $key }}", "modifiers": { "mandatory": ["{{ $modifier }}"], "optional": ["any"] } },
+                "to": [{ "key_code": "vk_none" }]
+              },
+{{- end }}
+{{- end }}
+{{- range $key, $output := dict "period" "period" "comma" "f19" "slash" "slash" }}
+              {
+                "type": "basic",
+                "conditions": [{ "type": "variable_if", "name": "tab_layer", "value": 1 }],
+                "from": { "key_code": "{{ $key }}", "modifiers": { "optional": ["any"] } },
+                "to": [{ "key_code": "{{ $output }}", "modifiers": ["left_command", "left_control", "left_option"] }]
+              },
+{{- end }}
+{{- range $key := $keys }}
+              {
+                "type": "basic",
+                "conditions": [{ "type": "variable_if", "name": "tab_layer", "value": 1 }],
+                "from": { "key_code": "{{ $key }}", "modifiers": { "optional": ["any"] } },
+                "to": [{ "key_code": "{{ $key }}", "modifiers": ["left_command", "left_control", "left_option", "left_shift"] }]
+              }{{ if ne $key "escape" }},{{ end }}
+{{- end }}
+            ]
+          },
+          {
+            "description": "Change caps_lock to escape when tapped, and control when held.",
+            "manipulators": [
+              {
+                "from": {
+                  "key_code": "left_control",
+                  "modifiers": { "optional": ["any"] }
+                },
+                "to": [
+                  {
+                    "key_code": "left_control",
+                    "lazy": true
+                  }
+                ],
+                "to_if_alone": [{ "key_code": "escape" }],
+                "type": "basic"
+              }
+            ]
+          }
+        ]
+      },
+      "name": "Default profile",
+      "selected": true,
+      "simple_modifications": [
+        {
+          "from": { "key_code": "caps_lock" },
+          "to": [{ "key_code": "left_control" }]
+        }
+      ],
+      "virtual_hid_keyboard": {
+        "country_code": 0,
+        "keyboard_type_v2": "ansi"
+      }
+    }
+  ]
+}
