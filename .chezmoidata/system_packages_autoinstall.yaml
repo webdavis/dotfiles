@@ -209,6 +209,7 @@ packages:
         - font-symbols-only-nerd-font
         - gcloud-cli
         - gitbutler
+        - hammerspoon
         - karabiner-elements
         - keepassxc
         - lulu
