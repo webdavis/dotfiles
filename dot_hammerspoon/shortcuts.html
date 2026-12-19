@@ -1,0 +1,153 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Tab shortcuts</title>
+<style>
+* { box-sizing: border-box }
+body { margin:0; font:14px -apple-system,system-ui }
+.panel { height:100vh; display:grid; grid-template-rows:auto auto 1fr auto; overflow:hidden; color:#f1f1f5; background:#19191fee; border:1px solid #515158; border-radius:15px }
+input { font:inherit; font-size:17px; background:none; border:none; color:inherit; outline:none; padding:16px 18px }
+nav { display:flex; flex-wrap:wrap; gap:3px; padding:0 10px 10px; border-bottom:1px solid #393940 }
+button { background:none; color:#b8b8c4; border:0; font:inherit; cursor:pointer; border-radius:6px }
+nav button { padding:5px 7px; font-size:12px }
+nav button[aria-pressed=true] { color:#ff8cac; background:#462334 }
+main { overflow:auto; padding:0 12px 12px; min-height:0 }
+main section { max-width:480px; margin:auto }
+h2 { margin:17px 10px 6px; color:#aaaab7; font-size:11px; text-transform:uppercase; letter-spacing:1px }
+main button { display:flex; justify-content:space-between; align-items:center; gap:8px; text-align:left; width:100%; padding:5px 10px; min-height:28px; color:inherit }
+main button kbd { white-space:nowrap }
+@media (min-width:960px) {
+  nav { justify-content:center }
+  main.dashboard { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-content:start }
+  .dashboard section { margin:0; padding:0 8px }
+  .dashboard section + section { border-left:1px solid #393940 }
+  .dashboard h2 { color:#ff8cac }
+}
+main button:hover { background:#33333b }
+kbd { font:12px ui-monospace,monospace; color:#bcbcc8 }
+main button[aria-selected=true] { background:#bb1746; color:white }
+[aria-selected=true] kbd { color:inherit }
+footer { display:grid; grid-template-columns:88px 1fr 88px; align-items:center; padding:10px 17px; color:#bcbcc8; font-size:12px; border-top:1px solid #393940 }
+.legend { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 20px }
+.legend > span { display:inline-flex; align-items:center; gap:6px; white-space:nowrap }
+.legend > span, .legend kbd { line-height:16px }
+.legend kbd { color:#ff8cac }
+.legend .pair { display:flex; align-items:center; gap:5px }
+.legend [hidden] { display:none }
+@media (max-width:440px) {
+  footer { display:block }
+  #count { display:none }
+}
+</style>
+<div class="panel">
+<input autofocus spellcheck="false" placeholder="Search by action or shortcut" aria-label="Search shortcuts">
+<nav></nav><main role="listbox" aria-label="Shortcuts"></main>
+<footer>
+  <span id="count"></span>
+  <div class="legend">
+    <span><span class="pair"><kbd>Tab</kbd> / <kbd>⌃Tab</kbd></span><span>Cycle groups</span></span>
+    <span id="primary"><kbd>↵</kbd><span id="action"></span></span>
+    <span><kbd>Esc</kbd><span id="escape">Close</span></span>
+  </div>
+</footer>
+</div>
+<script>
+const rows = [/*rows*/];
+const groups = ['All', ...new Set(rows.map(r => r.kind))];
+const families = [
+  ['Focus window', 'Tab+', 'HJKL', /^Focus /],
+  ['Move window', 'Tab+Cmd+', 'HJKL', /^Move (left|down|up|right)$/],
+  ['Join windows', 'Tab+Ctrl+', 'HJKL', /^Join with /],
+  ['Switch workspace', 'Tab+', '123456789', /^Workspace \d/],
+  ['Move to workspace', 'Tab+Cmd+', '123456789', /^Move node to workspace /],
+];
+const overview = rows.slice();
+for (const [label, prefix, keys, pattern] of families) {
+  const children = [...keys].map(key => rows.find(r => r.detail === prefix + key && pattern.test(r.label)));
+  if (children.some(r => !r)) continue;
+  const detail = prefix + (keys === 'HJKL' ? 'H/J/K/L' : '1–9');
+  const entry = {label, detail, kind: children[0].kind, children};
+  overview.splice(overview.indexOf(children[0]), 1, entry);
+  for (const child of children.slice(1)) overview.splice(overview.indexOf(child), 1);
+}
+const input = document.querySelector('input'), list = document.querySelector('main');
+let group = 0, selected = 0, matches = [], expanded = null;
+function send(index) { window.webkit.messageHandlers.shortcuts.postMessage(index); }
+function activate(index = selected) {
+  const row = matches[index];
+  if (!row) return;
+  if (!row.children) return send(rows.indexOf(row) + 1);
+  expanded = expanded === row ? null : row;
+  render();
+  select(matches.indexOf(row) + (expanded ? 1 : 0));
+  input.focus();
+}
+function select(index) {
+  if (!matches.length) return;
+  list.querySelector('[aria-selected=true]')?.setAttribute('aria-selected', 'false');
+  selected = (index + matches.length) % matches.length;
+  const item = list.querySelectorAll('button')[selected];
+  item.setAttribute('aria-selected','true');
+  item.scrollIntoView({block:'nearest'});
+  document.querySelector('#action').textContent = matches[selected].children
+    ? (matches[selected] === expanded ? 'Collapse' : 'Expand') : 'Run';
+}
+function changeGroup(index) {
+  group = (index + groups.length) % groups.length;
+  expanded = null;
+  render(); input.focus();
+}
+groups.forEach((name,i) => {
+  const b = document.createElement('button'); b.textContent = name;
+  b.onclick = () => changeGroup(i); document.querySelector('nav').append(b);
+});
+function render() {
+  document.querySelectorAll('nav button').forEach((b,i) => b.setAttribute('aria-pressed',i === group));
+  const query = input.value.toLowerCase().replace(/\s/g,'');
+  if (query) expanded = null;
+  const entries = query ? rows : overview.flatMap(r => r === expanded ? [r, ...r.children] : [r]);
+  matches = entries.filter(r => {
+    if (group && r.kind !== groups[group]) return false;
+    if (!query) return true;
+    const text = (r.label + ' ' + r.keywords).toLowerCase();
+    let pos = 0;
+    for (const c of query) { pos = text.indexOf(c,pos); if (pos < 0) return false; pos++; }
+    return true;
+  });
+  list.replaceChildren();
+  const dashboard = !group && !query;
+  list.classList.toggle('dashboard', dashboard);
+  const columns = dashboard ? [['Applications'], ['Windows', 'Layouts'], ['Workspaces', 'System']] : [groups];
+  const sections = columns.map(() => list.appendChild(document.createElement('section')));
+  matches.forEach((r,i) => {
+    const section = sections[columns.findIndex(kinds => kinds.includes(r.kind))];
+    if (matches[i-1]?.kind !== r.kind) {
+      const h = document.createElement('h2'); h.textContent = r.kind; section.append(h);
+    }
+    const b = document.createElement('button'), k = document.createElement('kbd');
+    b.setAttribute('role','option'); b.textContent = r.label; k.textContent = r.detail; b.append(k);
+    if (r.children) b.setAttribute('aria-expanded', r === expanded);
+    if (expanded?.children.includes(r)) b.style.paddingLeft = '28px';
+    b.onclick = () => activate(i); section.append(b);
+  });
+  document.querySelector('#count').textContent = `${matches.length} entries`;
+  document.querySelector('#primary').hidden = !matches.length;
+  document.querySelector('#escape').textContent = expanded ? 'Collapse' : 'Close';
+  if (!matches.length) list.innerHTML = '<h2>No matching shortcuts</h2>';
+  list.scrollTop = 0; select(0);
+}
+input.oninput = render;
+document.addEventListener('keydown', e => {
+  const key = e.key.toLowerCase();
+  if (key === 'tab' && !e.shiftKey && !e.altKey && !e.metaKey) changeGroup(group + (e.ctrlKey ? -1 : 1));
+  else if (e.ctrlKey && (key === 'u' || key === 'l')) {
+    input.setRangeText('',0,key === 'u' ? input.selectionStart : input.value.length,'start'); render();
+  } else if (key === 'escape' && expanded) activate(matches.indexOf(expanded));
+  else if (key === 'escape') send(0);
+  else if (key === 'enter') activate();
+  else if (key === 'arrowdown' || (e.ctrlKey && ['j','n'].includes(key))) select(selected+1);
+  else if (key === 'arrowup' || (e.ctrlKey && ['k','p'].includes(key))) select(selected-1);
+  else return;
+  e.preventDefault();
+});
+render(); input.focus();
+</script>

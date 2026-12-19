@@ -60,6 +60,7 @@ default-root-container-orientation = 'auto' # Wide monitors lay windows side by 
     alt-ctrl-cmd-shift-d = 'exec-and-forget open -a Discord'
     alt-ctrl-cmd-c = 'exec-and-forget open -a Fantastical'
     alt-ctrl-cmd-shift-f = 'exec-and-forget open -a Finder'
+    alt-ctrl-cmd-shift-i = 'exec-and-forget open -g hammerspoon://tab-shortcuts'
     alt-ctrl-cmd-shift-o = 'exec-and-forget open -a Obsidian'
     alt-ctrl-cmd-f19 = 'exec-and-forget open -a System\ Settings'
     alt-ctrl-cmd-shift-x = 'exec-and-forget open -a Xcode'
