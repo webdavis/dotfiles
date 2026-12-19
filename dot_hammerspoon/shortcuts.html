@@ -33,6 +33,11 @@ footer { display:grid; grid-template-columns:88px 1fr 88px; align-items:center; 
 .legend kbd { color:#ff8cac }
 .legend .pair { display:flex; align-items:center; gap:5px }
 .legend [hidden] { display:none }
+.rex section { max-width:880px }
+.rex h2, .rex button { display:grid; grid-template-columns:40% 30% 30%; text-align:left; gap:0 }
+.rex h2 { position:sticky; top:0; background:#19191f; margin:0; padding:14px 10px 10px }
+.rex button kbd { white-space:normal; overflow-wrap:anywhere }
+.rex button { cursor:default; scroll-margin-top:42px }
 @media (max-width:440px) {
   footer { display:block }
   #count { display:none }
@@ -52,7 +57,12 @@ footer { display:grid; grid-template-columns:88px 1fr 88px; align-items:center; 
 </div>
 <script>
 const rows = [/*rows*/];
-const groups = ['All', ...new Set(rows.map(r => r.kind))];
+const groups = ['All', ...new Set(rows.map(r => r.kind)), 'Rex'];
+let rexRows;
+function showRex(items) {
+  rexRows = items;
+  if (groups[group] === 'Rex') render();
+}
 const families = [
   ['Focus window', 'Tab+', 'HJKL', /^Focus /],
   ['Move window', 'Tab+Cmd+', 'HJKL', /^Move (left|down|up|right)$/],
@@ -75,6 +85,7 @@ function send(index) { window.webkit.messageHandlers.shortcuts.postMessage(index
 function activate(index = selected) {
   const row = matches[index];
   if (!row) return;
+  if (row.kind === 'Rex') return;
   if (!row.children) return send(rows.indexOf(row) + 1);
   expanded = expanded === row ? null : row;
   render();
@@ -94,6 +105,10 @@ function select(index) {
 function changeGroup(index) {
   group = (index + groups.length) % groups.length;
   expanded = null;
+  if (groups[group] === 'Rex') {
+    rexRows = undefined;
+    send('rex');
+  }
   render(); input.focus();
 }
 groups.forEach((name,i) => {
@@ -104,7 +119,8 @@ function render() {
   document.querySelectorAll('nav button').forEach((b,i) => b.setAttribute('aria-pressed',i === group));
   const query = input.value.toLowerCase().replace(/\s/g,'');
   if (query) expanded = null;
-  const entries = query ? rows : overview.flatMap(r => r === expanded ? [r, ...r.children] : [r]);
+  const rex = groups[group] === 'Rex';
+  const entries = rex ? (rexRows || []) : query ? rows : overview.flatMap(r => r === expanded ? [r, ...r.children] : [r]);
   matches = entries.filter(r => {
     if (group && r.kind !== groups[group]) return false;
     if (!query) return true;
@@ -116,23 +132,33 @@ function render() {
   list.replaceChildren();
   const dashboard = !group && !query;
   list.classList.toggle('dashboard', dashboard);
+  list.classList.toggle('rex', rex);
   const columns = dashboard ? [['Applications'], ['Windows', 'Layouts'], ['Workspaces', 'System']] : [groups];
   const sections = columns.map(() => list.appendChild(document.createElement('section')));
   matches.forEach((r,i) => {
     const section = sections[columns.findIndex(kinds => kinds.includes(r.kind))];
     if (matches[i-1]?.kind !== r.kind) {
-      const h = document.createElement('h2'); h.textContent = r.kind; section.append(h);
+      const h = document.createElement('h2');
+      if (rex) h.innerHTML = '<span>Rex · Reference only</span><span>Prefix (Ctrl+D)</span><span>Non-prefix</span>';
+      else h.textContent = r.kind;
+      section.append(h);
     }
     const b = document.createElement('button'), k = document.createElement('kbd');
-    b.setAttribute('role','option'); b.textContent = r.label; k.textContent = r.detail; b.append(k);
+    b.setAttribute('role','option'); b.textContent = r.label;
+    if (rex) b.appendChild(document.createElement('kbd')).textContent = r.prefix || '—';
+    k.textContent = r.detail || '—'; b.append(k);
     if (r.children) b.setAttribute('aria-expanded', r === expanded);
     if (expanded?.children.includes(r)) b.style.paddingLeft = '28px';
-    b.onclick = () => activate(i); section.append(b);
+    b.onclick = () => { if (rex) { select(i); input.focus(); } else activate(i); };
+    section.append(b);
   });
   document.querySelector('#count').textContent = `${matches.length} entries`;
-  document.querySelector('#primary').hidden = !matches.length;
+  document.querySelector('#primary').hidden = rex || !matches.length;
   document.querySelector('#escape').textContent = expanded ? 'Collapse' : 'Close';
-  if (!matches.length) list.innerHTML = '<h2>No matching shortcuts</h2>';
+  if (!matches.length) {
+    const message = list.appendChild(document.createElement('h2'));
+    message.textContent = rex && !rexRows ? (rexRows === null ? 'Rex unavailable' : 'Loading Rex…') : 'No matching shortcuts';
+  }
   list.scrollTop = 0; select(0);
 }
 input.oninput = render;

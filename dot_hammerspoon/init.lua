@@ -2,6 +2,7 @@ require("hs.ipc")
 local workspaceNames = require("workspace")
 require("resize")
 local shortcuts = require("shortcuts")
+local rexRows = require("rex")
 
 if not hs.autoLaunch() then
   hs.autoLaunch(true)
@@ -26,7 +27,32 @@ local function close(restoreFocus)
   end
 end
 
+local function loadRex(view)
+  local rex = os.getenv("HOME") .. "/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+  local function unavailable()
+    view:evaluateJavaScript("showRex(null)")
+  end
+  local task = hs.task.new(rex, function(code, output)
+    if view ~= panel then
+      return
+    end
+    if code ~= 0 then
+      unavailable()
+      return
+    end
+    local data = hs.json.decode(output)
+    view:evaluateJavaScript("showRex(" .. hs.json.encode(rexRows(data.bindings)) .. ")")
+  end, { "--autostart=false", "keymap", "--json" })
+  if not task or not task:start() then
+    unavailable()
+  end
+end
+
 bridge:setCallback(function(message)
+  if message.body == "rex" then
+    loadRex(panel)
+    return
+  end
   local row = rows[message.body]
   close(true)
   if row and row.id == "mini" then
