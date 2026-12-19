@@ -1,0 +1,33 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+[[ -d /Applications/Fantastical.app ]] || exit 0
+group=85C27NK92C.com.flexibits.fantastical2.mac
+preferences="$HOME/Library/Group Containers/$group/Library/Preferences"
+[[ -d $preferences ]] || exit 0
+domain="$preferences/$group"
+
+if [[ $(defaults read "$domain" HotKeyCode 2>/dev/null) == 8 &&
+  $(defaults read "$domain" HotKeyFlags 2>/dev/null) == 1966080 &&
+  $(defaults read "$domain" HotKeyEmpty 2>/dev/null) == 0 ]]; then
+  exit 0
+fi
+
+if pgrep -qx Fantastical; then
+  osascript -e 'tell application "Fantastical" to quit'
+  for _ in {1..50}; do
+    pgrep -qx Fantastical || break
+    sleep 0.1
+  done
+  if pgrep -qx Fantastical; then
+    echo 'Fantastical is still running. Close it and apply again.' >&2
+    exit 1
+  fi
+  trap 'open -g -a Fantastical' EXIT
+fi
+
+defaults write "$domain" HotKeyCode -int 8
+defaults write "$domain" HotKeyFlags -int 1966080
+defaults write "$domain" HotKeyEmpty -bool false
+{{ end -}}
