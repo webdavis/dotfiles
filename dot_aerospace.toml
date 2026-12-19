@@ -59,10 +59,7 @@ default-root-container-orientation = 'auto' # Wide monitors lay windows side by 
     alt-ctrl-cmd-f19 = 'exec-and-forget open -a System\ Settings'
     alt-ctrl-cmd-shift-x = 'exec-and-forget open -a Xcode'
 
-    alt-ctrl-cmd-shift-up = [
-      'exec-and-forget /opt/homebrew/bin/espanso restart',
-      'exec-and-forget /opt/homebrew/bin/terminal-notifier -title "Aerospace" -message "Restarted Espanso" -group aerospace-config'
-    ]
+    alt-ctrl-cmd-e = 'exec-and-forget if /opt/homebrew/bin/espanso restart; then message="Restarted Espanso"; else message="Espanso restart failed"; fi; /opt/homebrew/bin/terminal-notifier -title "Aerospace" -message "$message" -group aerospace-config'
     # Hides the focused app in place of the unbound Cmd-H.
     alt-ctrl-cmd-shift-down = "exec-and-forget osascript -e 'tell application \"System Events\" to set visible of first process whose frontmost is true to false'"
 
