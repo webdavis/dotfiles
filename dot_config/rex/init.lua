@@ -21,7 +21,7 @@ rex.bind("ctrl+d>shift+0", "session.next")
 rex.bind("ctrl+d>shift+9", "session.previous")
 rex.bind("ctrl+d>alt+[", "session.rename")
 rex.bind("ctrl+d>ctrl+,", "session.rename")
-rex.bind("ctrl+d>ctrl+[", "session.new")
+rex.bind("ctrl+d>shift+c", "session.new")
 
 rex.bind("ctrl+d>shift+h", "pane.move", { direction = "left" })
 rex.bind("ctrl+d>shift+j", "pane.move", { direction = "down" })
