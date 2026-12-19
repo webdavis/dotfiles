@@ -15,13 +15,13 @@ rex.bind("ctrl+d>shift+n", "client.tab.move", { direction = "forward" })
 rex.bind("ctrl+d>shift+p", "client.tab.move", { direction = "backward" })
 rex.bind("ctrl+d>alt+n", "client.tab.rename")
 rex.bind("ctrl+d>,", "client.tab.rename")
-rex.bind("ctrl+d>ctrl+n", "client.tab.new")
+rex.bind("ctrl+d>c", "client.tab.new")
 
-rex.bind("ctrl+d>]", "session.next")
-rex.bind("ctrl+d>[", "session.previous")
+rex.bind("ctrl+d>shift+0", "session.next")
+rex.bind("ctrl+d>shift+9", "session.previous")
 rex.bind("ctrl+d>alt+[", "session.rename")
 rex.bind("ctrl+d>ctrl+,", "session.rename")
-rex.bind("ctrl+d>ctrl+[", "session.new")
+rex.bind("ctrl+d>shift+c", "session.new")
 
 rex.bind("ctrl+d>shift+h", "pane.move", { direction = "left" })
 rex.bind("ctrl+d>shift+j", "pane.move", { direction = "down" })
@@ -39,8 +39,8 @@ rex.bind("ctrl+d>f", "pane.new_floating")
 
 rex.bind("ctrl+d>x", "pane.close")
 rex.bind("ctrl+d>shift+x", "client.tab.close")
-rex.bind("ctrl+d>alt+x", "session.close")
-rex.bind("ctrl+d>c", "pane.copy_mode.enter")
+rex.bind("ctrl+d>ctrl+x", "session.close")
+rex.bind("ctrl+d>[", "pane.copy_mode.enter")
 rex.action({
   name = "enter_copy_mode_and_search",
   title = "Enter Copy Mode and Search",
@@ -50,6 +50,7 @@ rex.action({
   end,
 })
 rex.bind("ctrl+d>/", "enter_copy_mode_and_search")
+rex.bind("ctrl+d>shift+/", "client.key_hints.show")
 rex.bind("ctrl+d>shift+r", "client.config.reload")
 rex.bind("ctrl+d>shift+u", "client.quick_look")
 
@@ -122,7 +123,6 @@ rex.bind("cmd+m", "pane.move_to_tab")
 rex.bind("shift+cmd+m", "pane.move_to_new_tab")
 rex.bind("cmd+n", "pane.split.auto")
 rex.bind("shift+cmd+n", "client.tab.new")
-rex.bind("ctrl+cmd+n", "session.new")
 rex.bind("cmd+f", "pane.float")
 rex.bind("shift+cmd+f", "pane.new_floating")
 rex.bind("shift+cmd+space", "pane.minimize_floating")
@@ -133,8 +133,10 @@ rex.bind("ctrl+cmd+w", "session.close")
 rex.bind("ctrl+cmd+z", "session.undo_close")
 rex.bind("cmd+p", "client.palette.toggle")
 rex.bind("shift+cmd+u", "client.update.install")
-rex.bind("cmd+e", "client.scroll.page_down")
-rex.bind("cmd+y", "client.scroll.page_up")
+rex.bind("cmd+e", "client.scroll.lines", { count = 3 })
+rex.bind("cmd+y", "client.scroll.lines", { count = -3 })
+rex.bind("shift+cmd+e", "client.scroll.page_down")
+rex.bind("shift+cmd+y", "client.scroll.page_up")
 rex.bind("ctrl+cmd+y", "client.scroll.top")
 rex.bind("ctrl+cmd+e", "client.scroll.bottom")
 rex.bind("ctrl+cmd+space", "client.quick_terminal.toggle")
@@ -148,8 +150,8 @@ rex.bind("shift+cmd+p", "pane.go_to")
 rex.bind("cmd+'", "pane.rename")
 rex.bind("shift+cmd+'", "client.tab.rename")
 rex.bind("ctrl+cmd+'", "session.rename")
-rex.bind("shift+cmd+o", "client.prompt.previous")
-rex.bind("shift+cmd+i", "client.prompt.next")
+rex.bind("ctrl+cmd+p", "client.prompt.previous")
+rex.bind("ctrl+cmd+n", "client.prompt.next")
 rex.action({
   name = "smart_paste",
   title = "Paste (raw text in omp)",
@@ -229,6 +231,25 @@ rex.action({
   end,
 })
 rex.bind("ctrl+d>u", "sesh_url")
+
+local omp = "/opt/homebrew/bin/omp"
+local omp_flags = {
+  ["--profile"] = { "keep", values = 1 },
+  ["--plugin-dir"] = { "keep", values = 1 },
+  ["--config"] = { "keep", values = 1 },
+  ["--skills"] = { "keep", values = 1 },
+  ["--model"] = { "keep", values = 1 },
+  ["--thinking"] = { "keep", values = 1 },
+  ["--resume"] = { "drop", values = "optional" },
+  ["-r"] = { "drop", values = "optional" },
+  ["--continue"] = "drop",
+  ["-c"] = "drop",
+}
+rex.set("resume.trust.omp", {
+  command = { omp, "--restore", rex.match.under("~/.omp") },
+  flags = omp_flags,
+})
+rex.set("resume.trust.omp_new", { command = { omp }, flags = omp_flags })
 
 local pwe_loaded, pwe = pcall(require, "pwe")
 if pwe_loaded then
