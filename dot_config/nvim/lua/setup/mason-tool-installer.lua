@@ -13,6 +13,7 @@ return function()
       "delve",
       "java-debug-adapter",
       "js-debug-adapter",
+      "kotlin-debug-adapter",
       "perl-debug-adapter",
       "dotenv-linter",
       "editorconfig-checker",

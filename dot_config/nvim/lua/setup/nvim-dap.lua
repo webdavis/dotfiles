@@ -201,6 +201,22 @@ local function haskell_debug_adapter(dap)
   }
 end
 
+-- Kotlin through kotlin-debug-adapter, launching a main class of the Gradle or Maven project.
+local function kotlin_debug_adapter(dap)
+  dap.adapters.kotlin = { type = "executable", command = "kotlin-debug-adapter" }
+  dap.configurations.kotlin = {
+    {
+      name = "Launch main class",
+      type = "kotlin",
+      request = "launch",
+      projectRoot = "${workspaceFolder}",
+      mainClass = function()
+        return vim.fn.input("Main class: ", vim.fn.expand("%:t:r") .. "Kt")
+      end,
+    },
+  }
+end
+
 return function()
   local dap, dapui = require("dap"), require("dapui")
   dapui.setup()
@@ -229,4 +245,5 @@ return function()
   rdbg(dap)
   els_dap(dap)
   haskell_debug_adapter(dap)
+  kotlin_debug_adapter(dap)
 end
