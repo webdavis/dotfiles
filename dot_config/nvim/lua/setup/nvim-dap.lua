@@ -241,6 +241,14 @@ local function php_debug_adapter(dap)
   }
 end
 
+-- Dart through the debug adapter that the Dart SDK ships, so Mason's copy is not needed.
+local function dart_debug_adapter(dap)
+  dap.adapters.dart = { type = "executable", command = "dart", args = { "debug_adapter" } }
+  dap.configurations.dart = {
+    { name = "Launch file", type = "dart", request = "launch", program = "${file}", cwd = "${workspaceFolder}" },
+  }
+end
+
 return function()
   local dap, dapui = require("dap"), require("dapui")
   dapui.setup()
@@ -272,4 +280,5 @@ return function()
   kotlin_debug_adapter(dap)
   netcoredbg(dap)
   php_debug_adapter(dap)
+  dart_debug_adapter(dap)
 end
