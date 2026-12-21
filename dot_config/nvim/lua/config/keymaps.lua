@@ -42,7 +42,14 @@ map({ mode = "n", lhs = "<leader>00", rhs = "quit", desc = "Quit: file" })
 map({ mode = "n", lhs = "<leader>0a", rhs = "qa", desc = "Quit: all files" })
 map({ mode = "n", lhs = "<leader>0A", rhs = "qa!", desc = "Quit: all files (force)" })
 
-map({ mode = "n", lhs = "<leader>PP", rhs = "lua vim.pack.update(nil, { offline = true })", desc = "Plugins: list" })
+map({
+  mode = "n",
+  lhs = "<leader>PP",
+  rhs = function()
+    require("pantry.packtools").window()
+  end,
+  desc = "Plugins: list",
+})
 map({ mode = "n", lhs = "<leader>Pu", rhs = "lua vim.pack.update()", desc = "Plugins: update" })
 map({
   mode = "n",

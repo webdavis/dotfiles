@@ -54,6 +54,7 @@ require("pantry").setup({
     end,
   },
   packtools = { plugins = dofile(vim.fn.stdpath("config") .. "/lua/plugins.lua") },
+  helptools = { sidebar = { command = true, key = "<leader>so" } },
   keytools = require("setup.keytools"),
 })
 
