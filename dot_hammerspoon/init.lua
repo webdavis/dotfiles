@@ -1,4 +1,5 @@
 require("hs.ipc")
+local aerospace = require("aerospace")
 local workspaceNames = require("workspace")
 require("resize")
 require("feedback")
@@ -14,7 +15,7 @@ local bridge = hs.webview.usercontent.new("shortcuts")
 
 local function close(restoreFocus)
   if loading then
-    loading:terminate()
+    loading:setCallback(nil):terminate()
     loading = nil
   end
   if panel then
@@ -59,11 +60,11 @@ bridge:setCallback(function(message)
   if row and row.id == "mini" then
     hs.urlevent.openURL("x-fantastical-mini://show/mini")
   elseif row then
-    hs.task.new("/opt/homebrew/bin/aerospace", function(code, _, err)
+    aerospace({ "trigger-binding", "--mode", "main", row.id }, function(code, _, err)
       if code ~= 0 then
         hs.alert.show(err)
       end
-    end, { "trigger-binding", "--mode", "main", row.id }):start()
+    end):start()
   end
 end)
 
@@ -120,7 +121,7 @@ hs.urlevent.bind("tab-shortcuts", function()
     close(true)
     return
   end
-  loading = hs.task.new("/opt/homebrew/bin/aerospace", show, { "config", "--get", "mode.main.binding", "--json" })
+  loading = aerospace({ "config", "--get", "mode.main.binding", "--json" }, show)
   loading:start()
 end)
 

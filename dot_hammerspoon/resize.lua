@@ -1,3 +1,4 @@
+local aerospace = require("aerospace")
 local width = 493
 local bar = hs.webview.new({ x = 0, y = 0, w = width, h = 46 })
   :windowStyle({ borderless = true, nonactivating = true })
@@ -39,13 +40,14 @@ bar:html([[
 local pending
 local function update()
   if pending then
-    pending:terminate()
+    pending:setCallback(nil):terminate()
   end
-  pending = hs.task.new("/opt/homebrew/bin/aerospace", function(code, mode)
+  pending = aerospace({ "list-modes", "--current" }, function(code, mode)
+    pending = nil
     if code ~= 0 then
+      bar:hide()
       return
     end
-    pending = nil
     if mode:match("^resize%s*$") then
       local screen = hs.screen.mainScreen():frame()
       bar:frame({ x = screen.x + (screen.w - width) / 2, y = screen.y + screen.h - 70, w = width, h = 46 })
@@ -53,7 +55,7 @@ local function update()
     else
       bar:hide()
     end
-  end, { "list-modes", "--current" })
+  end)
   pending:start()
 end
 
