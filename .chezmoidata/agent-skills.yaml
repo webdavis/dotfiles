@@ -23,7 +23,7 @@ skills:
           hermes:
             - "default"
           on_demand: true
-        - repo: "Jeffallan/claude-skills/skills/kubernetes-specialist"
+        - repo: "Jeffallan/claude-skills/plugin/skills/kubernetes-specialist"
           on_demand: true
         - repo: "kunchenguid/chrome-devtools-axi"
         - repo: "kunchenguid/gh-axi"
