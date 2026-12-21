@@ -52,7 +52,6 @@ broccoli:
       auto:
         - "chrome-devtools-axi"
         - "conventional-commits"
-        - "copy-ticket-reply"
         - "debugging-and-error-recovery"
         - "diagnosing-bugs"
         - "export-calls"
@@ -60,6 +59,7 @@ broccoli:
         - "humanizer"
         - "investigate"
         - "owasp-security"
+        - "reply"
         - "research"
         - "rex"
         - "save-ticket-to-kb"
@@ -67,8 +67,6 @@ broccoli:
         - "slack-search"
         - "sql-toolkit"
         - "teach"
-        - "ticket-reply"
-        - "ticket-revise"
         - "ticket-status"
         - "ticket-writeup"
       manual:
