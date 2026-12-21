@@ -180,6 +180,27 @@ local function els_dap(dap)
   }
 end
 
+-- Haskell through haskell-debug-adapter, which runs the open file in ghci-dap under stack.
+local function haskell_debug_adapter(dap)
+  dap.adapters.haskell = { type = "executable", command = "haskell-debug-adapter" }
+  dap.configurations.haskell = {
+    {
+      name = "Debug file",
+      type = "haskell",
+      request = "launch",
+      workspace = "${workspaceFolder}",
+      startup = "${file}",
+      stopOnEntry = true,
+      logFile = vim.fn.stdpath("log") .. "/haskell-dap.log",
+      logLevel = "WARNING",
+      ghciEnv = vim.empty_dict(),
+      ghciPrompt = "λ: ",
+      ghciInitialPrompt = "λ: ",
+      ghciCmd = "stack ghci --test --no-load --no-build --main-is TARGET --ghci-options -fprint-evld-with-show",
+    },
+  }
+end
+
 return function()
   local dap, dapui = require("dap"), require("dapui")
   dapui.setup()
@@ -207,4 +228,5 @@ return function()
   delve(dap)
   rdbg(dap)
   els_dap(dap)
+  haskell_debug_adapter(dap)
 end
