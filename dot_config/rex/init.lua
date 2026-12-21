@@ -1,46 +1,3 @@
-rex.bind("ctrl+d>ctrl+d", "pane.send_key", { key = "ctrl+d" })
-
-rex.bind("ctrl+d>1", "client.tab.goto", { index = 1 })
-rex.bind("ctrl+d>2", "client.tab.goto", { index = 2 })
-rex.bind("ctrl+d>3", "client.tab.goto", { index = 3 })
-rex.bind("ctrl+d>4", "client.tab.goto", { index = 4 })
-rex.bind("ctrl+d>5", "client.tab.goto", { index = 5 })
-rex.bind("ctrl+d>6", "client.tab.goto", { index = 6 })
-rex.bind("ctrl+d>7", "client.tab.goto", { index = 7 })
-rex.bind("ctrl+d>8", "client.tab.goto", { index = 8 })
-rex.bind("ctrl+d>9", "client.tab.goto", { index = 9 })
-rex.bind("ctrl+d>n", "client.tab.next")
-rex.bind("ctrl+d>p", "client.tab.previous")
-rex.bind("ctrl+d>shift+n", "client.tab.move", { direction = "forward" })
-rex.bind("ctrl+d>shift+p", "client.tab.move", { direction = "backward" })
-rex.bind("ctrl+d>alt+n", "client.tab.rename")
-rex.bind("ctrl+d>,", "client.tab.rename")
-rex.bind("ctrl+d>ctrl+n", "client.tab.new")
-
-rex.bind("ctrl+d>]", "session.next")
-rex.bind("ctrl+d>[", "session.previous")
-rex.bind("ctrl+d>alt+[", "session.rename")
-rex.bind("ctrl+d>ctrl+,", "session.rename")
-rex.bind("ctrl+d>ctrl+[", "session.new")
-
-rex.bind("ctrl+d>shift+h", "pane.move", { direction = "left" })
-rex.bind("ctrl+d>shift+j", "pane.move", { direction = "down" })
-rex.bind("ctrl+d>shift+k", "pane.move", { direction = "up" })
-rex.bind("ctrl+d>shift+l", "pane.move", { direction = "right" })
-rex.bind("ctrl+d>alt+h", "pane.rename")
-rex.bind("ctrl+d>shift+,", "pane.rename")
-rex.bind("ctrl+d>h", "pane.split", { direction = "left" })
-rex.bind("ctrl+d>j", "pane.split", { direction = "down" })
-rex.bind("ctrl+d>k", "pane.split", { direction = "up" })
-rex.bind("ctrl+d>l", "pane.split", { direction = "right" })
-rex.bind("ctrl+d>shift+'", "pane.split", { direction = "down" })
-rex.bind("ctrl+d>shift+5", "pane.split", { direction = "right" })
-rex.bind("ctrl+d>f", "pane.new_floating")
-
-rex.bind("ctrl+d>x", "pane.close")
-rex.bind("ctrl+d>shift+x", "client.tab.close")
-rex.bind("ctrl+d>alt+x", "session.close")
-rex.bind("ctrl+d>c", "pane.copy_mode.enter")
 rex.action({
   name = "enter_copy_mode_and_search",
   title = "Enter Copy Mode and Search",
@@ -49,12 +6,8 @@ rex.action({
     rex.client.queue("pane.copy_mode.search", { direction = "backward" })
   end,
 })
-rex.bind("ctrl+d>/", "enter_copy_mode_and_search")
-rex.bind("ctrl+d>shift+r", "client.config.reload")
-rex.bind("ctrl+d>shift+u", "client.quick_look")
 
 rex.mode("resize", { exclusive = true })
-rex.bind("ctrl+d>r", "client.mode.enter", { name = "resize" })
 rex.bind("resize/h", "pane.resize", { direction = "left" })
 rex.bind("resize/j", "pane.resize", { direction = "down" })
 rex.bind("resize/k", "pane.resize", { direction = "up" })
@@ -64,10 +17,9 @@ rex.bind("resize/shift+j", "pane.resize", { direction = "down", amount = 15 })
 rex.bind("resize/shift+k", "pane.resize", { direction = "up", amount = 15 })
 rex.bind("resize/shift+l", "pane.resize", { direction = "right", amount = 15 })
 rex.bind("resize/=", "pane.balance")
+rex.bind("resize/b", "pane.balance")
 rex.bind("resize/enter", "client.mode.exit")
-
-rex.bind("cmd+b", "client.sidebar.toggle")
-rex.bind("cmd+shift+=", "pane.zoom")
+rex.bind("resize/escape", "client.mode.exit")
 
 rex.unbind("alt+cmd+enter", "pane.float")
 rex.unbind("cmd+f", "client.find.open")
@@ -112,44 +64,6 @@ rex.unbind("cmd+n", "session.new")
 rex.unbind("shift+cmd+=", "client.font.increase")
 rex.unbind("ctrl+cmd+f", "client.window.fullscreen.toggle")
 
-rex.bind("shift+cmd+h", "pane.move.left")
-rex.bind("shift+cmd+l", "pane.move.right")
-rex.bind("shift+cmd+k", "pane.move.up")
-rex.bind("shift+cmd+j", "pane.move.down")
-rex.bind("cmd+o", "client.navigate.back")
-rex.bind("cmd+i", "client.navigate.forward")
-rex.bind("cmd+m", "pane.move_to_tab")
-rex.bind("shift+cmd+m", "pane.move_to_new_tab")
-rex.bind("cmd+n", "pane.split.auto")
-rex.bind("shift+cmd+n", "client.tab.new")
-rex.bind("ctrl+cmd+n", "session.new")
-rex.bind("cmd+f", "pane.float")
-rex.bind("shift+cmd+f", "pane.new_floating")
-rex.bind("shift+cmd+space", "pane.minimize_floating")
-rex.bind("shift+cmd+w", "client.tab.close")
-rex.bind("ctrl+cmd+[", "session.previous")
-rex.bind("ctrl+cmd+]", "session.next")
-rex.bind("ctrl+cmd+w", "session.close")
-rex.bind("ctrl+cmd+z", "session.undo_close")
-rex.bind("cmd+p", "client.palette.toggle")
-rex.bind("shift+cmd+u", "client.update.install")
-rex.bind("cmd+e", "client.scroll.page_down")
-rex.bind("cmd+y", "client.scroll.page_up")
-rex.bind("ctrl+cmd+y", "client.scroll.top")
-rex.bind("ctrl+cmd+e", "client.scroll.bottom")
-rex.bind("ctrl+cmd+space", "client.quick_terminal.toggle")
-rex.bind("cmd+.", "pane.view_activity")
-rex.bind("shift+cmd+.", "client.sidebar.activity.toggle")
-rex.bind("cmd+d", "client.notice.dismiss")
-rex.bind("ctrl+shift+cmd+space", "pane.minimize_all_floating")
-rex.bind("cmd+/", "enter_copy_mode_and_search")
-rex.bind("ctrl+cmd+s", "session.switch")
-rex.bind("shift+cmd+p", "pane.go_to")
-rex.bind("cmd+'", "pane.rename")
-rex.bind("shift+cmd+'", "client.tab.rename")
-rex.bind("ctrl+cmd+'", "session.rename")
-rex.bind("shift+cmd+o", "client.prompt.previous")
-rex.bind("shift+cmd+i", "client.prompt.next")
 rex.action({
   name = "smart_paste",
   title = "Paste (raw text in omp)",
@@ -163,7 +77,6 @@ rex.action({
     end
   end,
 })
-rex.bind("cmd+v", "smart_paste")
 
 local sesh = "/opt/homebrew/bin/sesh"
 local rex_folder = os.getenv("HOME")
@@ -200,7 +113,6 @@ rex.action({
     sesh_popup(ctx, { "picker" }, { 0.1, 0.1, 0.8, 0.8 })
   end,
 })
-rex.bind("ctrl+d>s", "sesh_pick")
 
 local function sesh_output(ctx, args)
   local result = rex.exec({ sesh, unpack(args) }, {
@@ -228,7 +140,177 @@ rex.action({
     sesh_popup(ctx, { "url", "--history", "2000" }, { 0.25, 0.1, 0.5, 0.8 })
   end,
 })
-rex.bind("ctrl+d>u", "sesh_url")
+
+local function move_session(step)
+  return function(ctx)
+    local result, err = rex.call("session.list", {})
+    if not result then
+      error(err, 0)
+    end
+    local sessions = result.sessions
+    for i, session in ipairs(sessions) do
+      if session.session_id == ctx.session_id then
+        if not sessions[i + step] then
+          return
+        end
+        local before = sessions[step < 0 and i - 1 or i + 2]
+        local moved, failure = rex.call("session.move", {
+          session_id = ctx.session_id,
+          before_session_id = before and before.session_id,
+        })
+        if not moved then
+          error(failure, 0)
+        end
+        return
+      end
+    end
+  end
+end
+
+rex.action({ name = "move_session_back", title = "Move Session Backward", run = move_session(-1) })
+rex.action({ name = "move_session_forward", title = "Move Session Forward", run = move_session(1) })
+
+local prefix = "ctrl+d>"
+
+-- Each row: action, prefix key(s), direct key(s), arguments.
+-- A key cell is one string or a list of strings; nil leaves that side unbound.
+local keys = {
+  { "pane.send_key", "ctrl+d", nil, { key = "ctrl+d" } },
+
+  { "client.tab.next", "n", "cmd+n" },
+  { "client.tab.previous", "p", "cmd+p" },
+  { "client.tab.move", "shift+n", "shift+cmd+n", { direction = "forward" } },
+  { "client.tab.move", "shift+p", "shift+cmd+p", { direction = "backward" } },
+  { "client.tab.new", "c", "shift+cmd+;" },
+  { "client.tab.rename", ",", "shift+cmd+," },
+  { "client.tab.close", "shift+x", "shift+cmd+w" },
+
+  { "session.next", "shift+0", "shift+cmd+0" },
+  { "session.previous", "shift+9", "shift+cmd+9" },
+  { "move_session_back", "ctrl+9", "ctrl+cmd+9" },
+  { "move_session_forward", "ctrl+0", "ctrl+cmd+0" },
+  { "session.new", "shift+c", "ctrl+cmd+;" },
+  { "session.new.on_host", "alt+;", "alt+cmd+;" },
+  { "session.rename", "ctrl+,", "ctrl+cmd+," },
+  { "session.close", "ctrl+x", "ctrl+cmd+w" },
+  { "session.undo_close", "shift+z", "ctrl+cmd+z" },
+  { "session.switch", "ctrl+s", "ctrl+cmd+s" },
+  { "sesh_pick", "s", "cmd+s" },
+  { "sesh_url", "u", "cmd+u" },
+
+  { "pane.split", "h", "shift+cmd+h", { direction = "left" } },
+  { "pane.split", { "j", "shift+'" }, "shift+cmd+j", { direction = "down" } },
+  { "pane.split", "k", "shift+cmd+k", { direction = "up" } },
+  { "pane.split", { "l", "shift+5" }, "shift+cmd+l", { direction = "right" } },
+  { "pane.split.auto", ";", "cmd+;" },
+  { "pane.move", "shift+h", "ctrl+cmd+h", { direction = "left" } },
+  { "pane.move", "shift+j", "ctrl+cmd+j", { direction = "down" } },
+  { "pane.move", "shift+k", "ctrl+cmd+k", { direction = "up" } },
+  { "pane.move", "shift+l", "ctrl+cmd+l", { direction = "right" } },
+  { "pane.move.left", nil },
+  { "pane.move.right", nil },
+  { "pane.move.up", nil },
+  { "pane.move.down", nil },
+  { "pane.move_to_tab", "shift+m", "shift+cmd+m" },
+  { "pane.move_to_new_tab", "m", "cmd+m" },
+  { "pane.rename", "shift+,", "ctrl+shift+," },
+  { "pane.close", "x", "cmd+w" },
+  { "pane.zoom", "=", "shift+cmd+=" },
+  { "pane.float", "shift+f", "shift+cmd+f" },
+  { "pane.new_floating", "f", "cmd+f" },
+  { "pane.minimize_floating", "space", "shift+cmd+space" },
+  { "pane.minimize_all_floating", "ctrl+space", "ctrl+cmd+space" },
+  { "pane.view_activity", ".", "cmd+." },
+  { "pane.go_to", "a", "cmd+j" },
+  { "pane.copy_mode.enter", "[", "cmd+[" },
+  { "enter_copy_mode_and_search", "/", "cmd+/" },
+  { "client.mode.enter", "r", "cmd+r", { name = "resize" } },
+
+  { "client.scroll.lines", nil, "cmd+e", { count = 3 } },
+  { "client.scroll.lines", nil, "cmd+y", { count = -3 } },
+  { "client.scroll.page_down", nil, "shift+cmd+e" },
+  { "client.scroll.page_up", nil, "shift+cmd+y" },
+  { "client.scroll.bottom", "ctrl+e", "ctrl+cmd+e" },
+  { "client.scroll.top", "ctrl+y", "ctrl+cmd+y" },
+  { "client.prompt.previous", "ctrl+p", "ctrl+cmd+p" },
+  { "client.prompt.next", "ctrl+n", "ctrl+cmd+n" },
+  { "client.navigate.back", "o", "cmd+o" },
+  { "client.navigate.forward", "i", "cmd+i" },
+
+  { "client.sidebar.toggle", "b", "cmd+b" },
+  { "client.sidebar.activity.toggle", "shift+.", "shift+cmd+." },
+  { "client.notice.dismiss", "d", "cmd+d" },
+  { "client.palette.toggle", "shift+;", "cmd+k" },
+  { "client.quick_terminal.toggle", nil },
+  { "client.key_hints.show", "shift+/", "shift+cmd+/" },
+  { "client.config.reload", "shift+r", "shift+cmd+r" },
+  { "client.quick_look", "alt+l", "alt+cmd+l" },
+  { "client.update.install", "ctrl+u", "ctrl+cmd+u" },
+  { "smart_paste", "v", "cmd+v" },
+}
+
+for index = 1, 9 do
+  keys[#keys + 1] = { "client.tab.goto", tostring(index), nil, { index = index } }
+end
+
+local function each_key(cell, apply)
+  if type(cell) == "string" then
+    apply(cell)
+  elseif cell then
+    for _, key in ipairs(cell) do
+      apply(key)
+    end
+  end
+end
+
+local function signature(action, args)
+  local parts = { action }
+  for name, value in pairs(args or {}) do
+    parts[#parts + 1] = name .. "=" .. tostring(value)
+  end
+  table.sort(parts)
+  return table.concat(parts, " ")
+end
+
+local claimed = {}
+local function claim(key, action, args)
+  local current = signature(action, args)
+  if claimed[key] and claimed[key] ~= current then
+    print("keys: " .. key .. " is claimed by both " .. claimed[key] .. " and " .. current)
+  end
+  claimed[key] = current
+end
+
+for _, row in ipairs(keys) do
+  local action, prefixed, direct, args = row[1], row[2], row[3], row[4]
+  each_key(prefixed, function(key)
+    claim(prefix .. key, action, args)
+    rex.bind(prefix .. key, action, args)
+  end)
+  each_key(direct, function(key)
+    claim(key, action, args)
+    rex.bind(key, action, args)
+  end)
+end
+
+local omp = "/opt/homebrew/bin/omp"
+local omp_flags = {
+  ["--profile"] = { "keep", values = 1 },
+  ["--plugin-dir"] = { "keep", values = 1 },
+  ["--config"] = { "keep", values = 1 },
+  ["--skills"] = { "keep", values = 1 },
+  ["--model"] = { "keep", values = 1 },
+  ["--thinking"] = { "keep", values = 1 },
+  ["--resume"] = { "drop", values = "optional" },
+  ["-r"] = { "drop", values = "optional" },
+  ["--continue"] = "drop",
+  ["-c"] = "drop",
+}
+rex.set("resume.trust.omp", {
+  command = { omp, "--restore", rex.match.under("~/.omp") },
+  flags = omp_flags,
+})
+rex.set("resume.trust.omp_new", { command = { omp }, flags = omp_flags })
 
 local pwe_loaded, pwe = pcall(require, "pwe")
 if pwe_loaded then
