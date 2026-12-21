@@ -14,7 +14,12 @@ return function()
       "java-debug-adapter",
       "js-debug-adapter",
       "kotlin-debug-adapter",
-      "netcoredbg",
+      {
+        "netcoredbg",
+        condition = function()
+          return not (vim.fn.has("mac") == 1 and vim.uv.os_uname().machine == "arm64")
+        end,
+      },
       "perl-debug-adapter",
       "php-debug-adapter",
       "dotenv-linter",

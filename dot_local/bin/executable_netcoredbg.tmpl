@@ -1,0 +1,4 @@
+{{- if and (eq .chezmoi.os "darwin") (eq .chezmoi.arch "arm64") -}}
+#!/bin/sh
+exec "$HOME/.local/share/netcoredbg/current/netcoredbg" "$@"
+{{ end -}}
