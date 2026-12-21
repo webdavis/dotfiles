@@ -137,6 +137,18 @@ default-root-container-orientation = 'auto' # Wide monitors lay windows side by 
     l = 'resize width +50'
     enter = 'mode main'
     esc = 'mode main'
+    alt-ctrl-cmd-shift-1 = ['mode main', 'trigger-binding --mode main alt-ctrl-cmd-shift-1']
+    alt-ctrl-cmd-shift-2 = ['mode main', 'trigger-binding --mode main alt-ctrl-cmd-shift-2']
+    alt-ctrl-cmd-shift-3 = ['mode main', 'trigger-binding --mode main alt-ctrl-cmd-shift-3']
+    alt-ctrl-cmd-shift-4 = ['mode main', 'trigger-binding --mode main alt-ctrl-cmd-shift-4']
+    alt-ctrl-cmd-shift-5 = ['mode main', 'trigger-binding --mode main alt-ctrl-cmd-shift-5']
+    alt-ctrl-cmd-shift-6 = ['mode main', 'trigger-binding --mode main alt-ctrl-cmd-shift-6']
+    alt-ctrl-cmd-shift-7 = ['mode main', 'trigger-binding --mode main alt-ctrl-cmd-shift-7']
+    alt-ctrl-cmd-shift-8 = ['mode main', 'trigger-binding --mode main alt-ctrl-cmd-shift-8']
+    alt-ctrl-cmd-shift-9 = ['mode main', 'trigger-binding --mode main alt-ctrl-cmd-shift-9']
+    alt-ctrl-cmd-shift-rightSquareBracket = ['mode main', 'trigger-binding --mode main alt-ctrl-cmd-shift-rightSquareBracket']
+    alt-ctrl-cmd-shift-leftSquareBracket = ['mode main', 'trigger-binding --mode main alt-ctrl-cmd-shift-leftSquareBracket']
+    alt-ctrl-cmd-shift-backslash = ['mode main', 'trigger-binding --mode main alt-ctrl-cmd-shift-backslash']
 
 [[on-window-detected]]
     if.app-id = 'com.apple.systempreferences'
