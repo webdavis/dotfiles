@@ -217,6 +217,22 @@ local function kotlin_debug_adapter(dap)
   }
 end
 
+-- C# and F# through netcoredbg, launching a built .dll.
+local function netcoredbg(dap)
+  dap.adapters.coreclr = { type = "executable", command = "netcoredbg", args = { "--interpreter=vscode" } }
+  local launch = {
+    {
+      name = "Launch",
+      type = "coreclr",
+      request = "launch",
+      program = program_in("bin/Debug/"),
+      cwd = "${workspaceFolder}",
+    },
+  }
+  dap.configurations.cs = launch
+  dap.configurations.fsharp = launch
+end
+
 return function()
   local dap, dapui = require("dap"), require("dapui")
   dapui.setup()
@@ -246,4 +262,5 @@ return function()
   els_dap(dap)
   haskell_debug_adapter(dap)
   kotlin_debug_adapter(dap)
+  netcoredbg(dap)
 end

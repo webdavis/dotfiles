@@ -14,6 +14,7 @@ return function()
       "java-debug-adapter",
       "js-debug-adapter",
       "kotlin-debug-adapter",
+      "netcoredbg",
       "perl-debug-adapter",
       "dotenv-linter",
       "editorconfig-checker",
