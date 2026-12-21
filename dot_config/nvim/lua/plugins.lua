@@ -6,6 +6,13 @@ require("setup.nvim-ansible")
 
 local paired = require("custom_api.paired_plugin")
 
+-- Requires the plugin's `setup.<name>` module only when packtools runs its setup.
+local function setup_from(name)
+  return function(...)
+    return require("setup." .. name)(...)
+  end
+end
+
 -- Late in an Xcode or Swift package folder, so `:XcodebuildSetup` works before a Swift file opens.
 local function in_xcode_folder()
   for name in vim.fs.dir(vim.uv.cwd() or ".") do
@@ -153,7 +160,7 @@ return {
     src = "https://github.com/nvim-treesitter/nvim-treesitter-textobjects",
     version = "main",
     when = "startup",
-    setup = require("setup.nvim-treesitter-textobjects"),
+    setup = setup_from("nvim-treesitter-textobjects"),
   },
   {
     src = "https://github.com/nvim-treesitter/nvim-treesitter",
@@ -162,12 +169,12 @@ return {
     build = function()
       vim.cmd("TSUpdate")
     end,
-    setup = require("setup.nvim-treesitter"),
+    setup = setup_from("nvim-treesitter"),
   },
   {
     src = "https://github.com/folke/snacks.nvim",
     when = "startup",
-    setup = require("setup.snacks"),
+    setup = setup_from("snacks"),
     keys = {
       {
         "<leader>fs",
@@ -675,17 +682,17 @@ return {
     src = "https://github.com/catppuccin/nvim",
     name = "catppuccin",
     when = "startup",
-    setup = require("setup.catppuccin"),
+    setup = setup_from("catppuccin"),
   },
   { src = "https://github.com/OXY2DEV/helpview.nvim", when = "startup" },
-  { src = "https://github.com/OXY2DEV/markview.nvim", when = "startup", setup = require("setup.markview") },
+  { src = "https://github.com/OXY2DEV/markview.nvim", when = "startup", setup = setup_from("markview") },
   { src = "https://github.com/nvim-mini/mini.icons", when = "startup" },
-  { src = "https://github.com/stevearc/oil.nvim", when = "startup", setup = require("setup.oil") },
+  { src = "https://github.com/stevearc/oil.nvim", when = "startup", setup = setup_from("oil") },
   {
     src = "https://github.com/saghen/blink.nvim",
     when = "startup",
     build = "cargo build --release",
-    setup = require("setup.blink"),
+    setup = setup_from("blink"),
     keys = {
       {
         "<leader>;",
@@ -722,22 +729,22 @@ return {
     },
   },
   paired.is_present("pns")
-      and { dir = vim.fn.stdpath("data") .. "/paired/pns", when = "startup", setup = require("setup.pns") }
+      and { dir = vim.fn.stdpath("data") .. "/paired/pns", when = "startup", setup = setup_from("pns") }
     or nil,
   paired.is_present("pwe")
-      and { dir = vim.fn.stdpath("data") .. "/paired/pwe", when = "startup", setup = require("setup.pwe") }
+      and { dir = vim.fn.stdpath("data") .. "/paired/pwe", when = "startup", setup = setup_from("pwe") }
     or nil,
   {
     src = "https://github.com/nvim-mini/mini.move",
     version = vim.version.range("*"),
     when = "startup",
-    setup = require("setup.mini-move"),
+    setup = setup_from("mini-move"),
   },
   { src = "https://github.com/tpope/vim-repeat", when = "startup" },
   {
     src = "https://github.com/chrisgrieser/nvim-various-textobjs",
     when = "startup",
-    setup = require("setup.nvim-various-textobjs"),
+    setup = setup_from("nvim-various-textobjs"),
   },
 
   -- Libraries other plugins use.
@@ -755,18 +762,18 @@ return {
   {
     src = "https://github.com/neovim/nvim-lspconfig",
     when = { event = { "BufReadPre", "BufNewFile" } },
-    setup = require("setup.nvim-lspconfig"),
+    setup = setup_from("nvim-lspconfig"),
   },
-  { src = "https://github.com/mason-org/mason.nvim", setup = require("setup.mason"), cmds = { "Mason" } },
+  { src = "https://github.com/mason-org/mason.nvim", setup = setup_from("mason"), cmds = { "Mason" } },
   {
     src = "https://github.com/mason-org/mason-lspconfig.nvim",
     when = { event = { "BufReadPre", "BufNewFile" } },
-    setup = require("setup.mason-lspconfig"),
+    setup = setup_from("mason-lspconfig"),
   },
   {
     src = "https://github.com/WhoIsSethDaniel/mason-tool-installer.nvim",
     when = { event = { "BufReadPre", "BufNewFile" } },
-    setup = require("setup.mason-tool-installer"),
+    setup = setup_from("mason-tool-installer"),
     cmds = {
       "MasonToolsClean",
       "MasonToolsInstall",
@@ -779,7 +786,7 @@ return {
   {
     src = "https://github.com/stevearc/conform.nvim",
     when = { event = { "BufReadPre", "BufNewFile" } },
-    setup = require("setup.conform"),
+    setup = setup_from("conform"),
     keys = {
       {
         "ZZ",
@@ -849,17 +856,17 @@ return {
   {
     src = "https://github.com/mfussenegger/nvim-lint",
     when = { event = { "BufReadPre", "BufNewFile" } },
-    setup = require("setup.nvim-lint"),
+    setup = setup_from("nvim-lint"),
   },
   {
     src = "https://github.com/lewis6991/gitsigns.nvim",
     when = { event = { "BufReadPre", "BufNewFile", "BufFilePost", "BufWritePost" } },
-    setup = require("setup.gitsigns"),
+    setup = setup_from("gitsigns"),
   },
   {
     src = "https://github.com/stevearc/aerial.nvim",
     when = { event = { "BufReadPost", "BufNewFile" } },
-    setup = require("setup.aerial"),
+    setup = setup_from("aerial"),
     keys = {
       { "<leader>ia", "<cmd>AerialToggle!<cr>", desc = "Aerial: toggle sidebar (don't focus)" },
       { "<leader>iA", "<cmd>AerialToggle<cr>", desc = "Aerial: toggle sidebar (and focus)" },
@@ -887,7 +894,7 @@ return {
     src = "https://github.com/saecki/crates.nvim",
     version = "stable",
     when = { event = "BufRead", pattern = "Cargo.toml" },
-    setup = require("setup.crates"),
+    setup = setup_from("crates"),
   },
 
   -- File types.
@@ -899,25 +906,25 @@ return {
   {
     src = "https://github.com/kevinhwang91/nvim-bqf",
     when = { event = "FileType", pattern = "qf" },
-    setup = require("setup.nvim-bqf"),
+    setup = setup_from("nvim-bqf"),
   },
   {
     src = "https://github.com/hat0uma/csvview.nvim",
     when = { event = "FileType", pattern = { "csv", "tsv" } },
-    setup = require("setup.csvview"),
+    setup = setup_from("csvview"),
     cmds = { "CsvViewEnable", "CsvViewDisable", "CsvViewToggle" },
   },
   {
     src = "https://github.com/folke/lazydev.nvim",
     version = vim.version.range("1.*"),
     when = { event = "FileType", pattern = "lua" },
-    setup = require("setup.lazydev"),
+    setup = setup_from("lazydev"),
     cmds = { "LazyDev" },
   },
   {
     src = "https://github.com/yousefhadder/markdown-plus.nvim",
     when = { event = "FileType", pattern = "markdown" },
-    setup = require("setup.markdown-plus"),
+    setup = setup_from("markdown-plus"),
   },
   {
     src = "https://github.com/mrcjkb/rustaceanvim",
@@ -933,13 +940,14 @@ return {
   {
     src = "https://github.com/dont-be-evil-company/kulala.nvim",
     when = { event = { "BufReadPre", "BufNewFile" }, pattern = { "*.http", "*.rest" } },
+    -- Required now, because the module adds its keys' FileType autocommand when it loads.
     setup = require("setup.kulala"),
   },
   {
     src = "https://github.com/wojciech-kulik/xcodebuild.nvim",
     version = "45fe63834becbd879c8bff4165f92d1e460cfb46",
     when = in_xcode_folder() and "late" or { event = { "BufReadPre", "BufNewFile" }, pattern = "*.swift" },
-    setup = require("setup.xcodebuild"),
+    setup = setup_from("xcodebuild"),
     keys = vim.fn.has("mac") == 1 and {
       { "<leader>xb", "<cmd>XcodebuildBuild<cr>", desc = "Xcode: build" },
       { "<leader>xB", "<cmd>XcodebuildCleanBuild<cr>", desc = "Xcode: clean build" },
@@ -1081,12 +1089,12 @@ return {
     version = vim.version.range("*"),
     when = { event = { "BufReadPre", "BufNewFile" }, pattern = vault .. "/*.md" },
     wake = false,
-    setup = require("setup.obsidian"),
+    setup = setup_from("obsidian"),
     cmds = { "Obsidian" },
   },
 
   -- Completion.
-  { src = "https://github.com/xzbdmw/colorful-menu.nvim", setup = require("setup.colorful-menu") },
+  { src = "https://github.com/xzbdmw/colorful-menu.nvim", setup = setup_from("colorful-menu") },
   { src = "https://github.com/rafamadriz/friendly-snippets" },
   { src = "https://github.com/bydlw98/blink-cmp-env" },
   { src = "https://github.com/Kaiser-Yang/blink-cmp-git" },
@@ -1097,29 +1105,29 @@ return {
     src = "https://github.com/saghen/blink.cmp",
     version = vim.version.range("1.*"),
     when = { event = { "InsertEnter", "CmdlineEnter" } },
-    setup = require("setup.blink-cmp"),
+    setup = setup_from("blink-cmp"),
   },
 
   -- Right after the first screen.
-  { src = "https://github.com/nvim-lualine/lualine.nvim", setup = require("setup.lualine") },
-  { src = "https://github.com/nvim-mini/mini.ai", setup = require("setup.mini-ai") },
+  { src = "https://github.com/nvim-lualine/lualine.nvim", setup = setup_from("lualine") },
+  { src = "https://github.com/nvim-mini/mini.ai", setup = setup_from("mini-ai") },
   {
     src = "https://github.com/kylechui/nvim-surround",
     version = vim.version.range("^4.0.0"),
-    setup = require("setup.nvim-surround"),
+    setup = setup_from("nvim-surround"),
   },
-  { src = "https://github.com/monaqa/dial.nvim", setup = require("setup.dial") },
-  { src = "https://github.com/kevinhwang91/nvim-hlslens", setup = require("setup.nvim-hlslens") },
-  { src = "https://github.com/unblevable/quick-scope", setup = require("setup.quick-scope") },
+  { src = "https://github.com/monaqa/dial.nvim", setup = setup_from("dial") },
+  { src = "https://github.com/kevinhwang91/nvim-hlslens", setup = setup_from("nvim-hlslens") },
+  { src = "https://github.com/unblevable/quick-scope", setup = setup_from("quick-scope") },
   {
     src = "https://github.com/linw1995/nvim-mcp",
     build = { "cargo", "install", "--locked", "--path", "." },
-    setup = require("setup.nvim-mcp"),
+    setup = setup_from("nvim-mcp"),
   },
   {
     src = "https://github.com/coder/claudecode.nvim",
     version = "2390c6e45c4789072c293ac69de051d169668b29",
-    setup = require("setup.claudecode"),
+    setup = setup_from("claudecode"),
     keys = {
       { "<leader>Cs", "<cmd>ClaudeCodeSend<cr>", desc = "Claude: send selection", mode = "v" },
       { "<leader>Ca", "<cmd>ClaudeCodeAdd %<cr>", desc = "Claude: add current file" },
@@ -1131,7 +1139,7 @@ return {
   {
     src = "https://github.com/avante-corp/avante.nvim",
     build = "make",
-    setup = require("setup.avante"),
+    setup = setup_from("avante"),
     keys = {
       {
         "<leader>va",
@@ -1225,13 +1233,14 @@ return {
   },
   {
     src = "https://github.com/xvzc/chezmoi.nvim",
+    -- Required now, because the module adds a BufRead autocommand that must exist before the first file opens.
     setup = require("setup.chezmoi"),
     cmds = { "ChezmoiEdit", "ChezmoiList" },
   },
   {
     src = "https://github.com/webdavis/damnit.nvim",
     version = "a60975baf023e79174a43c52169ee390c0aa004c",
-    setup = require("setup.damnit"),
+    setup = setup_from("damnit"),
     keys = {
       { "<leader>Ts", "<Cmd>Dam<CR>", desc = "dam: the staging window" },
       { "<leader>Tt", "<Cmd>Dam list<CR>", desc = "dam: every open task" },
@@ -1246,7 +1255,7 @@ return {
   },
   {
     src = "https://github.com/folke/flash.nvim",
-    setup = require("setup.flash"),
+    setup = setup_from("flash"),
     keys = {
       {
         "<leader>/f",
@@ -1298,7 +1307,7 @@ return {
   {
     src = "https://github.com/ThePrimeagen/harpoon",
     version = "harpoon2",
-    setup = require("setup.harpoon"),
+    setup = setup_from("harpoon"),
     keys = {
       { "<leader>ha", add, desc = "Harpoon: mark current file", silent = true },
       { "<leader>hh", menu, desc = "Harpoon: open file menu", silent = true },
@@ -1369,7 +1378,7 @@ return {
   },
   {
     src = "https://github.com/stevearc/overseer.nvim",
-    setup = require("setup.overseer"),
+    setup = setup_from("overseer"),
     keys = {
       {
         "<leader>or",
@@ -1413,10 +1422,10 @@ return {
       "OverseerWatchRun",
     },
   },
-  { src = "https://github.com/sQVe/sort.nvim", setup = require("setup.sort"), cmds = { "Sort" } },
+  { src = "https://github.com/sQVe/sort.nvim", setup = setup_from("sort"), cmds = { "Sort" } },
   {
     src = "https://github.com/gbprod/yanky.nvim",
-    setup = require("setup.yanky"),
+    setup = setup_from("yanky"),
     keys = {
       {
         "<leader>p",
@@ -1445,7 +1454,7 @@ return {
   },
   {
     src = "https://github.com/gbprod/substitute.nvim",
-    setup = require("setup.substitute"),
+    setup = setup_from("substitute"),
     keys = {
       {
         "gs",
@@ -1531,7 +1540,7 @@ return {
   },
   {
     src = "https://github.com/Wansmer/treesj",
-    setup = require("setup.treesj"),
+    setup = setup_from("treesj"),
     keys = {
       {
         "<leader>jt",
@@ -1578,7 +1587,7 @@ return {
   },
   {
     src = "https://github.com/folke/trouble.nvim",
-    setup = require("setup.trouble"),
+    setup = setup_from("trouble"),
     keys = {
       { "<leader>Xx", "<cmd>Trouble diagnostics toggle<cr>", desc = "Trouble: diagnostics" },
       { "<leader>XX", "<cmd>Trouble diagnostics toggle filter.buf=0<cr>", desc = "Trouble: buffer diagnostics" },
@@ -1626,7 +1635,7 @@ return {
   },
   {
     src = "https://github.com/axieax/urlview.nvim",
-    setup = require("setup.urlview"),
+    setup = setup_from("urlview"),
     keys = {
       {
         "<leader>UU",
@@ -1656,7 +1665,7 @@ return {
   },
   {
     src = "https://github.com/linrongbin16/gitlinker.nvim",
-    setup = require("setup.gitlinker"),
+    setup = setup_from("gitlinker"),
     keys = {
       { "<C-g>y", "<cmd>GitLink<cr>", desc = "Yank git link", mode = { "n", "v" } },
       { "<C-g>oL", "<cmd>GitLink!<cr>", desc = "Git Linker: browse (line in file)", mode = { "n", "v" } },
