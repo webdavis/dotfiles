@@ -1,0 +1,9 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+set -euo pipefail
+
+/usr/bin/osascript -l JavaScript <<'JXA'
+const shortcuts = {{ .raycast | toJson }}
+{{ include "scripts/raycast-sync.js" }}
+JXA
+{{ end -}}
