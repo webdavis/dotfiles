@@ -1,3 +1,21 @@
+-- Python through debugpy, running the project's virtual environment when it has one.
+local function debugpy(dap)
+  dap.adapters.python = { type = "executable", command = "debugpy-adapter" }
+  dap.configurations.python = {
+    {
+      name = "Launch file",
+      type = "python",
+      request = "launch",
+      program = "${file}",
+      pythonPath = function()
+        local venv = vim.env.VIRTUAL_ENV or vim.fs.joinpath(vim.fn.getcwd(), ".venv")
+        local python = vim.fs.joinpath(venv, "bin", "python")
+        return vim.fn.executable(python) == 1 and python or vim.fn.exepath("python3")
+      end,
+    },
+  }
+end
+
 return function()
   local dap, dapui = require("dap"), require("dapui")
   dapui.setup()
@@ -13,4 +31,6 @@ return function()
   require("nvim-dap-virtual-text").setup({})
   -- preLaunchTask and postDebugTask run as overseer tasks.
   require("overseer").enable_dap()
+
+  debugpy(dap)
 end

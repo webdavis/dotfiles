@@ -8,6 +8,7 @@ return function()
       "yq",
       "json-to-struct",
       "codelldb",
+      "debugpy",
       "dotenv-linter",
       "editorconfig-checker",
       "gofumpt",
