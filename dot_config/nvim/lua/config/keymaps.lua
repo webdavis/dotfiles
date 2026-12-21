@@ -42,17 +42,41 @@ map({ mode = "n", lhs = "<leader>00", rhs = "quit", desc = "Quit: file" })
 map({ mode = "n", lhs = "<leader>0a", rhs = "qa", desc = "Quit: all files" })
 map({ mode = "n", lhs = "<leader>0A", rhs = "qa!", desc = "Quit: all files (force)" })
 
-map({ mode = "n", lhs = "<leader>LL", rhs = "Lazy", desc = "Lazy: open dashboard" })
-map({ mode = "n", lhs = "<leader>Lh", rhs = "Lazy health", desc = "Lazy: health" })
-map({ mode = "n", lhs = "<leader>Li", rhs = "Lazy install", desc = "Lazy: install" })
-map({ mode = "n", lhs = "<leader>Lu", rhs = "Lazy update", desc = "Lazy: update" })
-map({ mode = "n", lhs = "<leader>Ls", rhs = "Lazy sync", desc = "Lazy: sync" })
-map({ mode = "n", lhs = "<leader>Lx", rhs = "Lazy clean", desc = "Lazy: clean" })
-map({ mode = "n", lhs = "<leader>Lc", rhs = "Lazy check", desc = "Lazy: check" })
-map({ mode = "n", lhs = "<leader>Ll", rhs = "Lazy log", desc = "Lazy: logs" })
-map({ mode = "n", lhs = "<leader>Lr", rhs = "Lazy restore", desc = "Lazy: restore" })
-map({ mode = "n", lhs = "<leader>Lp", rhs = "Lazy profile", desc = "Lazy: profile" })
-map({ mode = "n", lhs = "<leader>Ld", rhs = "Lazy debug", desc = "Lazy: debug" })
+map({ mode = "n", lhs = "<leader>PP", rhs = "lua vim.pack.update(nil, { offline = true })", desc = "Plugins: list" })
+map({ mode = "n", lhs = "<leader>Pu", rhs = "lua vim.pack.update()", desc = "Plugins: update" })
+map({
+  mode = "n",
+  lhs = "<leader>Pr",
+  rhs = function()
+    vim.print(require("pantry.packtools").actions().restore())
+  end,
+  desc = "Plugins: restore to the lock file",
+})
+map({
+  mode = "n",
+  lhs = "<leader>Px",
+  rhs = function()
+    vim.print(require("pantry.packtools").actions().clean())
+  end,
+  desc = "Plugins: delete those no longer listed",
+})
+map({ mode = "n", lhs = "<leader>Ph", rhs = "checkhealth vim.pack", desc = "Plugins: health" })
+map({
+  mode = "n",
+  lhs = "<leader>Pl",
+  rhs = function()
+    vim.cmd.edit(vim.fn.stdpath("log") .. "/nvim-pack.log")
+  end,
+  desc = "Plugins: update log",
+})
+map({
+  mode = "n",
+  lhs = "<leader>Pp",
+  rhs = function()
+    vim.print(require("pantry.packtools").actions().times())
+  end,
+  desc = "Plugins: load times",
+})
 
 map({ mode = "n", lhs = "<leader>lm", rhs = "Mason", desc = "Mason: open" })
 

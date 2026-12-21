@@ -5,13 +5,13 @@ set -euo pipefail
 {{ includeTemplate "cli-print-style-lib.sh.tmpl" }}
 
 readonly repo={{ .chezmoi.sourceDir | quote }}
-readonly lock_in_repo="dot_config/nvim/lock/lazy-lock.json"
-readonly live_lock="$HOME/.config/nvim/lazy-lock.json"
+readonly lock_in_repo="dot_config/nvim/lock/nvim-pack-lock.json"
+readonly live_lock="$HOME/.config/nvim/nvim-pack-lock.json"
 
 # Git merges the lock file plugin by plugin only once it knows the merge driver that `.gitattributes` names.
 # The path is relative to the checkout, so every worktree of the repo runs its own copy of the driver.
 teach_git_to_merge_the_lock() {
-  git -C "$repo" config merge.lazylock.driver 'scripts/nvim-lock-merge.sh %O %A %B' || true
+  git -C "$repo" config merge.nvimlock.driver 'scripts/nvim-lock-merge.sh %O %A %B' || true
 }
 
 main() {

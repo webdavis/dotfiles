@@ -59,8 +59,7 @@ pair_plugin_with_program() {
     printf '%s: error[paired-plugin]: could not fetch %s, so the plugin stays as it is; the next apply retries.\n' "$name" "$commit" >&2
     return 1
   fi
-  # A branch, because lazy.nvim's update check fails on a checkout that is on no branch.
-  if ! git -C "$plugin" checkout -q -B paired "$commit"; then
+  if ! git -C "$plugin" checkout -q --detach "$commit"; then
     printf '%s: error[paired-plugin]: could not check out %s in %s\n' "$name" "$commit" "$plugin" >&2
     return 1
   fi

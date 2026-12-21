@@ -120,9 +120,9 @@
 [includeIf "gitdir/i:/private/tmp/"]
   path = ~/.config/git/no-fsmonitor.gitconfig
 
-# lazy.nvim touches about a hundred repositories at once, and fsmonitor's IPC then fails
-# in a way lazy reads as a dirty worktree.
-[includeIf "gitdir/i:~/.local/share/nvim/lazy/"]
+# Neovim's plugin manager touches about eighty repositories at once,
+# and none of them needs an fsmonitor daemon.
+[includeIf "gitdir/i:~/.local/share/nvim/site/pack/core/opt/"]
   path = ~/.config/git/no-fsmonitor.gitconfig
 
 [interactive]

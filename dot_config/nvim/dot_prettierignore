@@ -1,2 +1,2 @@
-# Keeps formatters off this file, because Lazy rewrites it whenever plugins change.
-lazy-lock.json
+# Keeps formatters off this file, because Neovim rewrites it whenever plugins change.
+nvim-pack-lock.json

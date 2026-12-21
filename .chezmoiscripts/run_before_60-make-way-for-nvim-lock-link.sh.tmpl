@@ -4,8 +4,8 @@ set -euo pipefail
 
 {{ includeTemplate "cli-print-style-lib.sh.tmpl" }}
 
-readonly live_lock="$HOME/.config/nvim/lazy-lock.json"
-readonly repo_lock={{ joinPath .chezmoi.sourceDir "dot_config/nvim/lock/lazy-lock.json" | quote }}
+readonly live_lock="$HOME/.config/nvim/nvim-pack-lock.json"
+readonly repo_lock={{ joinPath .chezmoi.sourceDir "dot_config/nvim/lock/nvim-pack-lock.json" | quote }}
 readonly backups="$HOME/workspaces/backups"
 
 lock_is_a_copy() {
@@ -19,7 +19,7 @@ main() {
   if ! lock_is_a_copy; then
     return
   fi
-  backup="$backups/lazy-lock.$(date +%Y-%m-%dT%H%M%S).json"
+  backup="$backups/nvim-pack-lock.$(date +%Y-%m-%dT%H%M%S).json"
   mkdir -p "$backups"
   mv "$live_lock" "$backup"
   ln -s "$repo_lock" "$live_lock"

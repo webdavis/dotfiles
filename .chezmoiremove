@@ -4,3 +4,6 @@
 .config/uu/scripts/posture-converge.sh
 .local/libexec/posture
 Library/LaunchAgents/com.webdavis.osquery-*.plist
+
+# lazy.nvim is gone.
+.config/nvim/lazy-lock.json

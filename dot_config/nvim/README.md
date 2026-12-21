@@ -5,24 +5,28 @@
 
 [![Lint](https://github.com/webdavis/neovim-config/actions/workflows/lint.yml/badge.svg)](https://github.com/webdavis/neovim-config/actions/workflows/lint.yml)
 
-This is my Neovim config, powered by [lazy.nvim](https://github.com/folke/lazy.nvim).
+This is my Neovim config. Plugins are managed by Neovim's built-in
+[vim.pack](https://neovim.io/doc/user/pack.html#vim.pack), loaded through pantry.nvim's packtools.
 
 ## Navigating this Repo
 
 The following modules／files run the show:
 
-| Module／File                                 | Description                                                                                  |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| **[init](./init.lua)**                       | Main entry point.                                                                            |
-| **[lazy.nvim setup](./lua/config/lazy.lua)** | Initializes `lazy.nvim` plugin manager and loads all plugins from `lua/plugins/`             |
-| **[options](./lua/config/options.lua)**      | Global／default Neovim options.                                                              |
-| **[autocmds](./lua/config/autocmds.lua)**    | Auto commands for filetypes, events, etc.                                                    |
-| **[keymaps](./lua/config/keymaps.lua)**      | Global keyboard shortcuts (note: some plugin-specific mappings are put here for convenience) |
-| **[plugins/](./lua/plugins)**                | Individual plugin configurations.                                                            |
-| **[custom_api/](./lua/custom_api/)**         | My custom Neovim API functions (mostly `git` and `gh` CLI wrappers)                          |
+| Module／File                              | Description                                                                                  |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **[init](./init.lua)**                    | Main entry point.                                                                            |
+| **[options](./lua/config/options.lua)**   | Global／default Neovim options.                                                              |
+| **[autocmds](./lua/config/autocmds.lua)** | Auto commands for filetypes, events, etc.                                                    |
+| **[keymaps](./lua/config/keymaps.lua)**   | Global keyboard shortcuts (note: some plugin-specific mappings are put here for convenience) |
+| **[plugins](./lua/plugins.lua)**          | The plugin list packtools installs and loads.                                                |
+| **[setup/](./lua/setup/)**                | Each plugin's setup.                                                                         |
+| **[custom_api/](./lua/custom_api/)**      | My custom Neovim API functions (mostly `git` and `gh` CLI wrappers)                          |
 
 > [!NOTE]
 > Most `plugin-specific-keymaps` are defined in their respective plugin files.
+>
+> `g?` lists every key that works in the current buffer, including the buffer's own keys. It replaces which-key's
+> `<leader>b?`.
 
 ## Profiling Neovim Startup Time
 
