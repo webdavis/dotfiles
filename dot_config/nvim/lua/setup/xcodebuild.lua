@@ -77,6 +77,32 @@ return function()
   if vim.v.vim_did_enter == 1 then
     require("xcodebuild.project.appdata").load_last_report()
   end
+  -- In a project that keeps its own file list, the project-management commands change files on
+  -- disk only. Left to them, they write file references that Xcode then builds twice or misses.
+  local function project_keeps_file_list()
+    local xcodeproj = require("xcodebuild.project.config").settings.xcodeproj
+    return xcodeproj and xcode_keeps_file_list(xcodeproj)
+  end
+  local manager = require("xcodebuild.project.manager")
+  local add_file = manager.add_file
+  manager.add_file = function(filepath, callback, add_opts)
+    if project_keeps_file_list() then
+      return callback and callback()
+    end
+    add_file(filepath, callback, add_opts)
+  end
+  local util = require("xcodebuild.util")
+  local shell = util.shell
+  util.shell = function(cmd, ...)
+    local writes_project = type(cmd) == "string" and cmd:find("^xcp ") and not cmd:find("^xcp list%-targets")
+    if writes_project and project_keeps_file_list() then
+      -- The manager reads this file for the command's errors, so an old error must not linger.
+      io.open("/tmp/xcodebuild_project_manager", "w"):close()
+      return {}
+    end
+    return shell(cmd, ...)
+  end
+
   -- Registers the debugger commands, which the ordinary setup path skips.
   require("xcodebuild.integrations.dap").setup()
   -- Waits ten seconds for the debugger to start listening. On a busy machine it needs longer
