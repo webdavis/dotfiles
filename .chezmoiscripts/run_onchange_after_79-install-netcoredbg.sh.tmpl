@@ -1,0 +1,19 @@
+{{- if and (eq .chezmoi.os "darwin") (eq .chezmoi.arch "arm64") -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+version=3.2.0-1092
+sha256=f4fa33b3ff874910cc184b4bb3b9c56d0abdf5c6521cee0b144d7c6e4a6e59ea
+root="$HOME/.local/share/netcoredbg"
+mkdir -p "$root"
+if [[ ! -d $root/$version ]]; then
+  work=$(mktemp -d "$root/.install.XXXXXXXX")
+  trap '/usr/bin/trash "$work"' EXIT
+  curl -fsSL "https://github.com/Samsung/netcoredbg/releases/download/$version/netcoredbg-osx-arm64.zip" -o "$work/debugger.zip"
+  printf '%s  %s\n' "$sha256" "$work/debugger.zip" | shasum -a 256 -c -
+  unzip -q "$work/debugger.zip" 'netcoredbg/*' -d "$work"
+  "$work/netcoredbg/netcoredbg" --interpreter=vscode </dev/null
+  mv "$work/netcoredbg" "$root/$version"
+fi
+ln -sfn "$root/$version" "$root/current"
+{{- end }}

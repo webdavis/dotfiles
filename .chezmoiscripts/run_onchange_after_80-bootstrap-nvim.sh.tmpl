@@ -109,7 +109,30 @@ every_plugin_is_installed() {
 
 # The require wakes mason-tool-installer, so its command exists before the late batch would load it.
 install_mason_tools() {
-  nvim --headless "+lua require('mason-tool-installer')" "+MasonToolsInstallSync" +qa
+  nvim --headless -c 'lua
+    require("mason-tool-installer")
+    local registry = require("mason-registry")
+    local failed, completed = {}, nil
+    registry:on("package:install:failed", function(pkg)
+      failed[pkg.name] = true
+    end)
+    vim.api.nvim_create_autocmd("User", {
+      pattern = "MasonToolsUpdateCompleted",
+      once = true,
+      callback = function(event) completed = event.data end,
+    })
+    vim.cmd.MasonToolsInstall()
+    if not vim.wait(600000, function() return completed ~= nil or vim.v.errmsg ~= "" end) or not completed then
+      error("Mason did not finish installing tools: " .. vim.v.errmsg)
+    end
+    for _, name in ipairs(completed) do
+      if not registry.is_installed(name) then failed[name] = true end
+    end
+    if next(failed) then
+      error("Mason failed to install: " .. table.concat(vim.fn.sort(vim.tbl_keys(failed)), ", "))
+    end
+    vim.cmd.qa()
+  ' +cquit
 }
 
 main() {

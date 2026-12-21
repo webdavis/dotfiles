@@ -8,14 +8,18 @@ return function()
       "yq",
       "json-to-struct",
       "bash-debug-adapter",
-      "bzl",
       "codelldb",
       "debugpy",
       "delve",
       "java-debug-adapter",
       "js-debug-adapter",
       "kotlin-debug-adapter",
-      "netcoredbg",
+      {
+        "netcoredbg",
+        condition = function()
+          return not (vim.fn.has("mac") == 1 and vim.uv.os_uname().machine == "arm64")
+        end,
+      },
       "perl-debug-adapter",
       "php-debug-adapter",
       "dotenv-linter",
@@ -48,7 +52,6 @@ return function()
 
     auto_update = false,
 
-    -- A setup script runs `:MasonToolsInstallSync`, so Neovim skips installing at startup.
     run_on_start = false,
 
     start_delay = 2000,
