@@ -194,6 +194,8 @@ return function()
     --
     -- A `jobstart` that reads its output without a terminal goes to the builtin too, because the
     -- wrapper runs it in a terminal and every line then ends in a carriage return.
+    --
+    -- An RPC `jobstart` goes to the builtin as well, because the wrapper returns no channel for it.
     experimental_wrap_builtins = {
       enabled = true,
       condition = function(cmd, caller, opts)
@@ -209,6 +211,9 @@ return function()
           return false
         end
         local reads_output = opts and (opts.on_stdout or opts.on_stderr or opts.stdout_buffered or opts.stderr_buffered)
+        if opts and opts.rpc then
+          return false
+        end
         if reads_output and opts.pty ~= true then
           return false
         end
