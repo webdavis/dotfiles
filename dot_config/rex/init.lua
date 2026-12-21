@@ -221,7 +221,7 @@ local keys = {
   { "pane.minimize_floating", "space", "shift+cmd+space" },
   { "pane.minimize_all_floating", "ctrl+space", "ctrl+cmd+space" },
   { "pane.view_activity", ".", "cmd+." },
-  { "pane.go_to", nil, "cmd+j" },
+  { "pane.go_to", "a", "cmd+j" },
   { "pane.copy_mode.enter", "[", "cmd+[" },
   { "enter_copy_mode_and_search", "/", "cmd+/" },
   { "client.mode.enter", "r", "cmd+r", { name = "resize" } },
@@ -240,12 +240,12 @@ local keys = {
   { "client.sidebar.toggle", "b", "cmd+b" },
   { "client.sidebar.activity.toggle", "shift+.", "shift+cmd+." },
   { "client.notice.dismiss", "d", "cmd+d" },
-  { "client.palette.toggle", nil, "cmd+k" },
+  { "client.palette.toggle", "shift+;", "cmd+k" },
   { "client.quick_terminal.toggle", nil },
   { "client.key_hints.show", "shift+/", "shift+cmd+/" },
   { "client.config.reload", "shift+r", "shift+cmd+r" },
   { "client.quick_look", "alt+l", "alt+cmd+l" },
-  { "client.update.install", nil, "ctrl+cmd+u" },
+  { "client.update.install", "ctrl+u", "ctrl+cmd+u" },
   { "smart_paste", "v", "cmd+v" },
 }
 
