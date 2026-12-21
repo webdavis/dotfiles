@@ -131,10 +131,10 @@ default-root-container-orientation = 'auto' # Wide monitors lay windows side by 
 
 [mode.resize.binding]
     b = 'balance-sizes'
-    h = 'resize width -50'
-    j = 'resize height +50'
-    k = 'resize height -50'
-    l = 'resize width +50'
+    h = 'resize width -50 || trigger-binding --mode resize-error w'
+    j = 'resize height +50 || trigger-binding --mode resize-error h'
+    k = 'resize height -50 || trigger-binding --mode resize-error h'
+    l = 'resize width +50 || trigger-binding --mode resize-error w'
     enter = 'mode main'
     esc = 'mode main'
     alt-ctrl-cmd-shift-1 = ['mode main', 'trigger-binding --mode main alt-ctrl-cmd-shift-1']
@@ -149,6 +149,10 @@ default-root-container-orientation = 'auto' # Wide monitors lay windows side by 
     alt-ctrl-cmd-shift-rightSquareBracket = ['mode main', 'trigger-binding --mode main alt-ctrl-cmd-shift-rightSquareBracket']
     alt-ctrl-cmd-shift-leftSquareBracket = ['mode main', 'trigger-binding --mode main alt-ctrl-cmd-shift-leftSquareBracket']
     alt-ctrl-cmd-shift-backslash = ['mode main', 'trigger-binding --mode main alt-ctrl-cmd-shift-backslash']
+
+[mode.resize-error.binding]
+    w = 'exec-and-forget open -g hammerspoon://resize-width-failed'
+    h = 'exec-and-forget open -g hammerspoon://resize-height-failed'
 
 [[on-window-detected]]
     if.app-id = 'com.apple.systempreferences'
