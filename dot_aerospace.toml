@@ -48,9 +48,9 @@ default-root-container-orientation = 'auto' # Wide monitors lay windows side by 
     cmd-alt-h = [] # Turns off "Hide Others".
 
     alt-ctrl-cmd-p = 'exec-and-forget open -a KeePassXC'
-    alt-ctrl-cmd-shift-p = 'exec-and-forget open raycast://extensions/pabroux/keepassxc/search'
-    alt-ctrl-cmd-shift-y = 'exec-and-forget open raycast://extensions/raycast/clipboard-history/clipboard-history'
-    alt-ctrl-cmd-slash = 'exec-and-forget open raycast://extensions/raycast/navigation/switch-windows'
+    alt-ctrl-cmd-shift-p = 'exec-and-forget open -g hammerspoon://keepassxc-search'
+    alt-ctrl-cmd-shift-y = 'exec-and-forget open -g hammerspoon://clipboard-history'
+    alt-ctrl-cmd-slash = 'exec-and-forget open -g hammerspoon://switch-windows'
     alt-ctrl-cmd-shift-backtick = 'exec-and-forget open -na Brave\ Browser --args --incognito'
     alt-ctrl-cmd-shift-semicolon = 'exec-and-forget open -a Rex'
     alt-ctrl-cmd-shift-enter = 'exec-and-forget "$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex" -C "$(hostname -s)" do client.quick_terminal.toggle'
