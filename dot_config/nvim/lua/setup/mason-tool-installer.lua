@@ -10,6 +10,7 @@ return function()
       "bash-debug-adapter",
       "codelldb",
       "debugpy",
+      "delve",
       "java-debug-adapter",
       "js-debug-adapter",
       "perl-debug-adapter",

@@ -131,6 +131,19 @@ local function java_debug()
   require("jdtls.dap").setup_dap()
 end
 
+-- Go through delve, launching the open file's package or its tests.
+local function delve(dap)
+  dap.adapters.delve = {
+    type = "server",
+    port = "${port}",
+    executable = { command = "dlv", args = { "dap", "--listen", "127.0.0.1:${port}" } },
+  }
+  dap.configurations.go = {
+    { name = "Launch package", type = "delve", request = "launch", program = "${fileDirname}" },
+    { name = "Test package", type = "delve", request = "launch", mode = "test", program = "${fileDirname}" },
+  }
+end
+
 return function()
   local dap, dapui = require("dap"), require("dapui")
   dapui.setup()
@@ -155,4 +168,5 @@ return function()
   elixir_ls(dap)
   perl_debug(dap)
   java_debug()
+  delve(dap)
 end
