@@ -10,7 +10,7 @@ local targets = {
 }
 local modifiers = { command = "Cmd", control = "Ctrl" }
 local labels = {
-  ["quick_terminal.toggle"] = "Rex (Quick Terminal)",
+  ["rex-quick-terminal.sh"] = "Rex (Quick Terminal)",
   ["espanso restart"] = "Restart Espanso",
   ["make new window"] = "Dia (New Window)",
   ["--incognito"] = "Brave (Incognito Window)",
