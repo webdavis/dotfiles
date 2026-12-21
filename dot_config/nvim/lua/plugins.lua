@@ -867,6 +867,19 @@ return {
   { src = "https://github.com/nvim-neotest/nvim-nio", when = "used" },
   { src = "https://github.com/rcarriga/nvim-dap-ui", when = "used" },
   { src = "https://github.com/theHamsta/nvim-dap-virtual-text", when = "used" },
+  {
+    src = "https://github.com/jbyuki/one-small-step-for-vimkind",
+    when = "used",
+    keys = {
+      {
+        "<leader>Dl",
+        function()
+          require("osv").launch({ port = 8086 })
+        end,
+        desc = "Debug: let another Neovim debug this one's Lua",
+      },
+    },
+  },
   { src = "https://github.com/tpope/vim-rhubarb" },
 
   -- Opening or creating a file.

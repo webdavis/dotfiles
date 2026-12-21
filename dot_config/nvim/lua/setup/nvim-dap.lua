@@ -57,6 +57,16 @@ local function bashdb(dap)
   dap.configurations.bash = launch
 end
 
+-- Lua inside a Neovim that runs one-small-step-for-vimkind's server, started with its key there.
+local function osv(dap)
+  dap.adapters.nlua = function(callback, config)
+    callback({ type = "server", host = config.host or "127.0.0.1", port = config.port or 8086 })
+  end
+  dap.configurations.lua = {
+    { name = "Attach to a running Neovim", type = "nlua", request = "attach" },
+  }
+end
+
 return function()
   local dap, dapui = require("dap"), require("dapui")
   dapui.setup()
@@ -76,4 +86,5 @@ return function()
   debugpy(dap)
   js_debug(dap)
   bashdb(dap)
+  osv(dap)
 end
