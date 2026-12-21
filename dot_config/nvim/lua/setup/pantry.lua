@@ -1,7 +1,7 @@
 -- pantry.nvim carries packtools, so it is added before the plugin list and set up first.
 -- ui2 then shows and records the messages other plugins print while they start.
 vim.pack.add(
-  { { src = "https://github.com/webdavis/pantry.nvim", version = "41396aa379203d4b439a1e78c6d0257fbdd1ed19" } },
+  { { src = "https://github.com/webdavis/pantry.nvim", version = "e3cc860992f51000df16649db027234b25d63388" } },
   { confirm = false }
 )
 
@@ -14,6 +14,25 @@ require("pantry").setup({
   focus = {},
   ["sticky-context"] = { heights = { json = 6, yaml = 6 } },
   yamlect = { trusted_folders = { "~/workspaces/Ivy/webdavis" } },
+  ansible = {
+    trusted_folders = { "~/workspaces/Ivy/webdavis/homelab" },
+    keys = {
+      ["<leader>ar"] = "run",
+      ["<leader>ad"] = "dry-run",
+      ["<leader>al"] = "run-last",
+      ["<leader>av"] = "view",
+      ["<leader>ah"] = "runs",
+      ["<leader>ax"] = "stop",
+      ["<leader>ao"] = "options",
+      ["<leader>at"] = "task",
+      ["<leader>af"] = "failures",
+      ["<leader>au"] = "uses",
+      ["<leader>ai"] = "outline",
+      ["<leader>as"] = "hosts",
+      ["<leader>ae"] = "evaluate",
+      ["<leader>ap"] = "preview",
+    },
+  },
   autosave = {
     mode = "off",
     skip = {

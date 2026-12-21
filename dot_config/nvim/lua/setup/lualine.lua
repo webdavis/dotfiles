@@ -41,6 +41,9 @@ return function()
             return not require("custom_api.overseer_status").is_idle()
           end,
         },
+        function()
+          return (require("pantry.ansible").status():gsub("%%", "%%%%"))
+        end,
         -- A Claude Code session connected to this Neovim through claudecode.nvim (`--ide`).
         {
           function()

@@ -21,6 +21,7 @@ return {
     ["<C-g>w"] = "whatchanged",
     ["<leader>/"] = "grep",
     ["<leader>0"] = "quit",
+    ["<leader>a"] = "ansible",
     ["<leader>i"] = "aerial",
     ["<leader>c"] = "format",
     ["<leader>C"] = "claude",
