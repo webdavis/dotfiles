@@ -113,8 +113,10 @@ return function(bindings)
   local config = assert(hs.json.read(os.getenv("HOME") .. "/.config/karabiner/karabiner.json"))
   local profile = hs.fnutils.find(config.profiles, function(p) return p.selected end)
   local rows = { row("mini", "Fantastical (Menu Bar Window)", "Tab+C") }
-  for key, command in pairs(require("raycast").commands) do
-    rows[#rows + 1] = row(key, command.label, "Tab+" .. key:upper())
+  for key, command in pairs(require("raycast")) do
+    local entry = row(key, command.label, "Tab+" .. key:upper())
+    entry.url = "raycast://extensions/" .. command.path
+    rows[#rows + 1] = entry
   end
   for _, rule in ipairs(profile.complex_modifications.rules) do
     for _, item in ipairs(rule.manipulators) do
