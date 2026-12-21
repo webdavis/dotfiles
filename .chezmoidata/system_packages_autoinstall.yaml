@@ -208,8 +208,8 @@ packages:
         - font-fira-code-nerd-font
         - font-symbols-only-nerd-font
         - gcloud-cli
-        - ghostty
         - gitbutler
+        - hammerspoon
         - karabiner-elements
         - keepassxc
         - lulu
