@@ -7,3 +7,6 @@ Library/LaunchAgents/com.webdavis.osquery-*.plist
 
 # lazy.nvim is gone.
 .config/nvim/lazy-lock.json
+
+# nvim-ansible is gone.
+.config/nvim/lua/setup/nvim-ansible.lua

@@ -14,6 +14,25 @@ require("pantry").setup({
   focus = {},
   ["sticky-context"] = { heights = { json = 6, yaml = 6 } },
   yamlect = { trusted_folders = { "~/workspaces/Ivy/webdavis" } },
+  ansible = {
+    trusted_folders = { "~/workspaces/Ivy/webdavis/homelab" },
+    keys = {
+      ["<leader>ar"] = "run",
+      ["<leader>ad"] = "dry-run",
+      ["<leader>al"] = "run-last",
+      ["<leader>av"] = "view",
+      ["<leader>ah"] = "runs",
+      ["<leader>ax"] = "stop",
+      ["<leader>ao"] = "options",
+      ["<leader>at"] = "task",
+      ["<leader>af"] = "failures",
+      ["<leader>au"] = "uses",
+      ["<leader>ai"] = "outline",
+      ["<leader>as"] = "hosts",
+      ["<leader>ae"] = "evaluate",
+      ["<leader>ap"] = "preview",
+    },
+  },
   autosave = {
     mode = "off",
     skip = {

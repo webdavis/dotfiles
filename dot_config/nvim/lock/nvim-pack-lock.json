@@ -168,10 +168,6 @@
       "rev": "10fc361835c856ba4233ef5ea135b919bf3dce97",
       "src": "https://github.com/MunifTanjim/nui.nvim"
     },
-    "nvim-ansible": {
-      "rev": "8bd3df762669ea31bc81d66f1afb1420cbaa939b",
-      "src": "https://github.com/mfussenegger/nvim-ansible"
-    },
     "nvim-bqf": {
       "rev": "7e04e5abf4312b767afb876522ab85622beaa0f8",
       "src": "https://github.com/kevinhwang91/nvim-bqf"

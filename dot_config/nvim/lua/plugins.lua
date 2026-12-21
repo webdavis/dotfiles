@@ -1,9 +1,6 @@
 -- The packtools plugin list. pantry.nvim is added before it, in setup/pantry.lua.
 -- An entry without `when` loads right after the first screen. Plugins load in list order.
 
--- Sets only the `yaml.ansible` key, through a FileType autocommand.
-require("setup.nvim-ansible")
-
 local paired = require("custom_api.paired_plugin")
 
 -- Requires the plugin's `setup.<name>` module only when packtools runs its setup.
@@ -906,7 +903,6 @@ return {
       "MasonToolsUpdateSync",
     },
   },
-  { src = "https://github.com/mfussenegger/nvim-ansible", when = { event = { "BufReadPre", "BufNewFile" } } },
   {
     src = "https://github.com/stevearc/conform.nvim",
     when = { event = { "BufReadPre", "BufNewFile" } },
