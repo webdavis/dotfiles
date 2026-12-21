@@ -143,7 +143,9 @@ return function()
     end
   end)
 
-  -- Registers the debugger commands, which the ordinary setup path skips.
+  -- Registers the debugger commands, which the ordinary setup path skips. They need nvim-dap, which
+  -- a `require` does not load.
+  require("pantry.packtools").load("nvim-dap")
   require("xcodebuild.integrations.dap").setup()
   -- Waits ten seconds for the debugger to start listening. On a busy machine it needs longer
   -- than nvim-dap's default wait, and attaching then fails with a refused connection.

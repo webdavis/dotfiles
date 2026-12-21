@@ -10,4 +10,6 @@ return function()
   dap.listeners.before.event_exited["dapui_config"] = function()
     dapui.close()
   end
+  -- preLaunchTask and postDebugTask run as overseer tasks.
+  require("overseer").enable_dap()
 end

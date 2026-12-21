@@ -766,7 +766,27 @@ return {
   { src = "https://github.com/ColinKennedy/mega.cmdparse" },
   {
     src = "https://github.com/mfussenegger/nvim-dap",
+    when = "used",
+    -- nvim-jdtls and rustaceanvim try `require("dap")` when their server attaches, which would load it.
+    wake = false,
     setup = setup_from("nvim-dap"),
+    cmds = {
+      "DapContinue",
+      "DapNew",
+      "DapToggleBreakpoint",
+      "DapClearBreakpoints",
+      "DapToggleRepl",
+      "DapStepOver",
+      "DapStepInto",
+      "DapStepOut",
+      "DapPause",
+      "DapTerminate",
+      "DapDisconnect",
+      "DapRestartFrame",
+      "DapEval",
+      "DapShowLog",
+      "DapSetLogLevel",
+    },
     keys = {
       {
         "<leader>Db",
@@ -840,8 +860,8 @@ return {
       },
     },
   },
-  { src = "https://github.com/nvim-neotest/nvim-nio" },
-  { src = "https://github.com/rcarriga/nvim-dap-ui" },
+  { src = "https://github.com/nvim-neotest/nvim-nio", when = "used" },
+  { src = "https://github.com/rcarriga/nvim-dap-ui", when = "used" },
   { src = "https://github.com/tpope/vim-rhubarb" },
 
   -- Opening or creating a file.

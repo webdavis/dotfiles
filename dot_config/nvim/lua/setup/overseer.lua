@@ -34,8 +34,9 @@ return function()
   }
 
   overseer.setup({
-    -- nvim-dap is present, so preLaunchTask and postDebugTask run as real tasks.
-    dap = true,
+    -- Off, so nvim-dap waits for its first use. nvim-dap's setup turns preLaunchTask and
+    -- postDebugTask on when it loads.
+    dap = false,
     -- WARN keeps template-provider errors visible without narrating every task.
     log_level = vim.log.levels.WARN,
     output = {
