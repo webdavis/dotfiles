@@ -239,7 +239,7 @@ local keys = {
   { "client.sidebar.toggle", "b", "cmd+b" },
   { "client.sidebar.activity.toggle", "shift+.", "shift+cmd+." },
   { "client.notice.dismiss", "d", "cmd+d" },
-  { "client.palette.toggle", nil },
+  { "client.palette.toggle", nil, "cmd+k" },
   { "client.quick_terminal.toggle", nil },
   { "client.key_hints.show", "shift+/", "shift+cmd+/" },
   { "client.config.reload", "shift+r", "shift+cmd+r" },
