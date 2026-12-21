@@ -162,6 +162,24 @@ local function rdbg(dap)
   }
 end
 
+-- Erlang through els_dap, which runs `rebar3 shell` as a named node and attaches to it.
+local function els_dap(dap)
+  dap.adapters.erlang = { type = "executable", command = "els_dap" }
+  local node = "dap-project-node@localhost"
+  dap.configurations.erlang = {
+    {
+      name = "rebar3 shell",
+      type = "erlang",
+      request = "launch",
+      cwd = "${workspaceFolder}",
+      projectnode = node,
+      cookie = "dap",
+      timeout = 300,
+      runinterminal = { "rebar3", "shell", "--sname", node, "--setcookie", "dap" },
+    },
+  }
+end
+
 return function()
   local dap, dapui = require("dap"), require("dapui")
   dapui.setup()
@@ -188,4 +206,5 @@ return function()
   java_debug()
   delve(dap)
   rdbg(dap)
+  els_dap(dap)
 end
