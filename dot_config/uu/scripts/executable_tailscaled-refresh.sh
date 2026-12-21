@@ -4,6 +4,7 @@ set -euo pipefail
 
 readonly exit_failure=1
 readonly exit_pending=100
+readonly update="/usr/local/libexec/tailscaled-refresh/update"
 
 print_error() {
   local kind=$1
@@ -50,9 +51,9 @@ main() {
     exit 0
   fi
 
-  complaint="$(sudo "$tailscaled" install-system-daemon 2>&1 >/dev/null)" || status=$?
+  complaint="$(sudo "$update" 2>&1 >/dev/null)" || status=$?
   if ((status == 0)); then
-    printf 'tailscaled: system daemon reinstalled %s to %s\n' "$old" "$new"
+    printf 'tailscaled: system daemon replaced %s\n' "$old"
     exit 0
   fi
 
@@ -61,7 +62,7 @@ main() {
     print_error needs-sudo "the system daemon runs $old and Homebrew has $new"
     exit "$exit_pending"
   fi
-  print_error refresh-failed "sudo $tailscaled install-system-daemon exited $status"
+  print_error refresh-failed "sudo $update exited $status"
   exit "$exit_failure"
 }
 

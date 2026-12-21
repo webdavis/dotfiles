@@ -1,0 +1,47 @@
+#!/bin/bash
+# Runs as root under the sudoers rule, so it installs only a bottle whose checksum Homebrew publishes.
+set -euo pipefail
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+
+readonly formula="https://formulae.brew.sh/api/formula/tailscale.json"
+readonly bottles="https://ghcr.io/v2/homebrew/core/tailscale/blobs/sha256:"
+readonly daemon="/usr/local/bin/tailscaled"
+
+# The oldest macOS bottle runs on every later macOS.
+published_bottle() {
+  curl -fsSL "$formula" | jq -r '
+    .versions.stable as $version
+    | [.bottle.stable.files | to_entries[] | select(.key | test("^arm64_") and . != "arm64_linux")]
+    | last
+    | "\($version) \(.value.sha256)"'
+}
+
+daemon_runs() {
+  local version=$1
+  local shown
+  [[ -x $daemon ]] && shown="$("$daemon" --version)" && [[ ${shown%%$'\n'*} == "$version" ]]
+}
+
+install_daemon() {
+  local version=$1 sha256=$2
+  staging="$(mktemp -d)"
+  readonly staging
+  trap 'rm -rf "$staging"' EXIT
+  curl -fsSL -H 'Authorization: Bearer QQ==' "$bottles$sha256" -o "$staging/bottle.tar.gz"
+  printf '%s  %s\n' "$sha256" "$staging/bottle.tar.gz" | shasum -a 256 -c - >/dev/null
+  tar -xzf "$staging/bottle.tar.gz" -C "$staging" --strip-components 3 'tailscale/*/bin/tailscaled'
+  "$staging/tailscaled" install-system-daemon
+  printf 'tailscaled: system daemon installed at %s\n' "$version"
+}
+
+main() {
+  local version sha256
+  read -r version sha256 < <(published_bottle)
+  if [[ ! $version =~ ^[0-9]+(\.[0-9]+)+$ || ! $sha256 =~ ^[0-9a-f]{64}$ ]]; then
+    printf 'tailscale.json: no arm64 macOS bottle with a version and a checksum\n' >&2
+    return 1
+  fi
+  daemon_runs "$version" || install_daemon "$version" "$sha256"
+}
+
+main
