@@ -65,7 +65,7 @@ default-root-container-orientation = 'auto' # Wide monitors lay windows side by 
     alt-ctrl-cmd-f19 = 'exec-and-forget open -a System\ Settings'
     alt-ctrl-cmd-shift-x = 'exec-and-forget open -a Xcode'
 
-    alt-ctrl-cmd-e = 'exec-and-forget if /opt/homebrew/bin/espanso restart; then message="Restarted Espanso"; else message="Espanso restart failed"; fi; /opt/homebrew/bin/terminal-notifier -title "Aerospace" -message "$message" -group aerospace-config'
+    alt-ctrl-cmd-e = 'exec-and-forget /opt/homebrew/bin/espanso restart; open -g "hammerspoon://espanso-restart?status=$?"'
     # Hides the focused app in place of the unbound Cmd-H.
     alt-ctrl-cmd-shift-down = "exec-and-forget osascript -e 'tell application \"System Events\" to set visible of first process whose frontmost is true to false'"
 
@@ -126,10 +126,7 @@ default-root-container-orientation = 'auto' # Wide monitors lay windows side by 
     alt-ctrl-cmd-8 = 'move-node-to-workspace 8'
     alt-ctrl-cmd-9 = 'move-node-to-workspace 9'
 
-    alt-ctrl-cmd-r = [
-      'reload-config',
-      'exec-and-forget /opt/homebrew/bin/terminal-notifier -title "Aerospace" -message "Config reloaded" -group aerospace-config'
-    ]
+    alt-ctrl-cmd-r = 'exec-and-forget /opt/homebrew/bin/aerospace reload-config --no-gui; open -g "hammerspoon://aerospace-reload?status=$?"'
     alt-ctrl-cmd-shift-r = 'mode resize'
 
 [mode.resize.binding]

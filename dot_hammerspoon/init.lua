@@ -1,6 +1,7 @@
 require("hs.ipc")
 local workspaceNames = require("workspace")
 require("resize")
+require("feedback")
 local shortcuts = require("shortcuts")
 local rexRows = require("rex")
 
