@@ -753,7 +753,7 @@ return {
   { src = "https://github.com/nvim-tree/nvim-web-devicons" },
   { src = "https://github.com/ColinKennedy/mega.logging" },
   { src = "https://github.com/ColinKennedy/mega.cmdparse" },
-  { src = "https://github.com/mfussenegger/nvim-dap" },
+  { src = "https://github.com/mfussenegger/nvim-dap", setup = setup_from("nvim-dap") },
   { src = "https://github.com/nvim-neotest/nvim-nio" },
   { src = "https://github.com/rcarriga/nvim-dap-ui" },
   { src = "https://github.com/tpope/vim-rhubarb" },

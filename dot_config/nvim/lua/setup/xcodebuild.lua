@@ -203,18 +203,6 @@ return function()
     return class, tests
   end
 
-  local dap, dapui = require("dap"), require("dapui")
-  dapui.setup()
-  dap.listeners.after.event_initialized["dapui_config"] = function()
-    dapui.open()
-  end
-  dap.listeners.before.event_terminated["dapui_config"] = function()
-    dapui.close()
-  end
-  dap.listeners.before.event_exited["dapui_config"] = function()
-    dapui.close()
-  end
-
   -- pns armed itself at startup, before xcodebuild was loaded, so it arms again now.
   if require("custom_api.paired_plugin").is_present("pns") then
     require("pns.integrations.xcodebuild").arm()
