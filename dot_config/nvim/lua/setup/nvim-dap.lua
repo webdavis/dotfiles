@@ -144,6 +144,24 @@ local function delve(dap)
   }
 end
 
+-- Ruby through rdbg, the debug gem's debugger, running the open file.
+local function rdbg(dap)
+  dap.adapters.ruby = function(callback, config)
+    callback({
+      type = "server",
+      host = "127.0.0.1",
+      port = "${port}",
+      executable = {
+        command = "rdbg",
+        args = { "--nonstop", "--open", "--port", "${port}", "--command", "--", "ruby", config.program },
+      },
+    })
+  end
+  dap.configurations.ruby = {
+    { name = "Run file", type = "ruby", request = "attach", localfs = true, program = "${file}" },
+  }
+end
+
 return function()
   local dap, dapui = require("dap"), require("dapui")
   dapui.setup()
@@ -169,4 +187,5 @@ return function()
   perl_debug(dap)
   java_debug()
   delve(dap)
+  rdbg(dap)
 end
