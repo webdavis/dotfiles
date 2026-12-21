@@ -34,7 +34,7 @@ require("pantry").setup({
       return vim.b[buf].claudecode_diff_tab_name == nil
     end,
   },
-  packtools = { plugins = require("plugins") },
+  packtools = { plugins = dofile(vim.fn.stdpath("config") .. "/lua/plugins.lua") },
   keytools = require("setup.keytools"),
 })
 
