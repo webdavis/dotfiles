@@ -3,6 +3,7 @@ local aerospace = require("aerospace")
 local workspaceNames = require("workspace")
 require("resize")
 require("feedback")
+require("raycast")
 local shortcuts = require("shortcuts")
 local rexRows = require("rex")
 

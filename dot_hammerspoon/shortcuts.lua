@@ -10,7 +10,7 @@ local targets = {
 }
 local modifiers = { command = "Cmd", control = "Ctrl" }
 local labels = {
-  ["keepassxc/search"] = "KeePassXC (Search)",
+  ["keepassxc-search"] = "KeePassXC (Search)",
   ["clipboard-history"] = "Clipboard History",
   ["switch-windows"] = "Switch Windows",
   ["quick_terminal.toggle"] = "Rex (Quick Terminal)",
