@@ -249,6 +249,14 @@ local function dart_debug_adapter(dap)
   }
 end
 
+-- OCaml through ocamlearlybird, launching a bytecode build.
+local function ocamlearlybird(dap)
+  dap.adapters.ocamlearlybird = { type = "executable", command = "ocamlearlybird", args = { "debug" } }
+  dap.configurations.ocaml = {
+    { name = "Launch bytecode", type = "ocamlearlybird", request = "launch", program = program_in("_build/default/") },
+  }
+end
+
 return function()
   local dap, dapui = require("dap"), require("dapui")
   dapui.setup()
@@ -281,4 +289,5 @@ return function()
   netcoredbg(dap)
   php_debug_adapter(dap)
   dart_debug_adapter(dap)
+  ocamlearlybird(dap)
 end
