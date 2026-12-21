@@ -10,6 +10,7 @@ return function()
   dap.listeners.before.event_exited["dapui_config"] = function()
     dapui.close()
   end
+  require("nvim-dap-virtual-text").setup({})
   -- preLaunchTask and postDebugTask run as overseer tasks.
   require("overseer").enable_dap()
 end
