@@ -9,6 +9,7 @@ return function()
       "json-to-struct",
       "codelldb",
       "debugpy",
+      "js-debug-adapter",
       "dotenv-linter",
       "editorconfig-checker",
       "gofumpt",

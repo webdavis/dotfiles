@@ -16,6 +16,21 @@ local function debugpy(dap)
   }
 end
 
+-- JavaScript and TypeScript through js-debug, run by Node, which strips TypeScript's types itself.
+local function js_debug(dap)
+  dap.adapters["pwa-node"] = {
+    type = "server",
+    host = "localhost",
+    port = "${port}",
+    executable = { command = "js-debug-adapter", args = { "${port}" } },
+  }
+  local launch = {
+    { name = "Launch file", type = "pwa-node", request = "launch", program = "${file}", cwd = "${workspaceFolder}" },
+  }
+  dap.configurations.javascript = launch
+  dap.configurations.typescript = launch
+end
+
 return function()
   local dap, dapui = require("dap"), require("dapui")
   dapui.setup()
@@ -33,4 +48,5 @@ return function()
   require("overseer").enable_dap()
 
   debugpy(dap)
+  js_debug(dap)
 end
