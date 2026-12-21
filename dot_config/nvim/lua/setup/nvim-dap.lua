@@ -96,6 +96,11 @@ local function perl_debug(dap)
   }
 end
 
+-- Java through nvim-jdtls, which asks jdtls to start java-debug and offers each main class to launch.
+local function java_debug()
+  require("jdtls.dap").setup_dap()
+end
+
 return function()
   local dap, dapui = require("dap"), require("dapui")
   dapui.setup()
@@ -118,4 +123,5 @@ return function()
   osv(dap)
   elixir_ls(dap)
   perl_debug(dap)
+  java_debug()
 end
