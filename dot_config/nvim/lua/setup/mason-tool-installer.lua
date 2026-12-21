@@ -52,7 +52,6 @@ return function()
 
     auto_update = false,
 
-    -- A setup script runs `:MasonToolsInstallSync`, so Neovim skips installing at startup.
     run_on_start = false,
 
     start_delay = 2000,
