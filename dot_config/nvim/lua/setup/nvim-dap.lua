@@ -257,19 +257,6 @@ local function ocamlearlybird(dap)
   }
 end
 
--- Starlark through `bzl debug adapter`, attaching to a `bazel build --experimental_skylark_debug` started by hand.
-local function bzl(dap)
-  dap.adapters.starlark = {
-    type = "server",
-    host = "127.0.0.1",
-    port = 4711,
-    executable = { command = "bzl", args = { "debug", "adapter" } },
-  }
-  local attach = { { name = "Attach to Bazel", type = "starlark", request = "attach" } }
-  dap.configurations.bzl = attach
-  dap.configurations.starlark = attach
-end
-
 return function()
   local dap, dapui = require("dap"), require("dapui")
   dapui.setup()
@@ -303,5 +290,4 @@ return function()
   php_debug_adapter(dap)
   dart_debug_adapter(dap)
   ocamlearlybird(dap)
-  bzl(dap)
 end
