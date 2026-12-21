@@ -190,6 +190,7 @@ local keys = {
   { "move_session_back", nil, "ctrl+cmd+9" },
   { "move_session_forward", nil, "ctrl+cmd+0" },
   { "session.new", "shift+c", "ctrl+cmd+;" },
+  { "session.new.on_host", "alt+;", "alt+cmd+;" },
   { "session.rename", "ctrl+,", "ctrl+cmd+," },
   { "session.close", "ctrl+x", "ctrl+cmd+w" },
   { "session.undo_close", "shift+z", "ctrl+cmd+z" },
