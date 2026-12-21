@@ -8,6 +8,7 @@ return function()
       "yq",
       "json-to-struct",
       "bash-debug-adapter",
+      "bzl",
       "codelldb",
       "debugpy",
       "delve",
