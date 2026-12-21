@@ -1,4 +1,3 @@
-local aerospace = require("aerospace")
 local width = 493
 local bar = hs.webview.new({ x = 0, y = 0, w = width, h = 46 })
   :windowStyle({ borderless = true, nonactivating = true })
@@ -37,27 +36,38 @@ bar:html([[
 </article>
 ]])
 
-local pending
-local function update()
-  if pending then
-    pending:setCallback(nil):terminate()
-  end
-  pending = aerospace({ "list-modes", "--current" }, function(code, mode)
-    pending = nil
-    if code ~= 0 then
-      bar:hide()
-      return
+local subscription, retry
+local function subscribe()
+  local buffer = ""
+  local function receive(task, output)
+    if not task then return false end
+    buffer = buffer .. output
+    local mode
+    for line in buffer:gmatch("([^\n]+)\n") do
+      mode = hs.json.decode(line).mode
     end
-    if mode:match("^resize%s*$") then
+    buffer = buffer:match("[^\n]*$")
+    if mode == "resize" then
       local screen = hs.screen.mainScreen():frame()
       bar:frame({ x = screen.x + (screen.w - width) / 2, y = screen.y + screen.h - 70, w = width, h = 46 })
       bar:show()
-    else
+    elseif mode then
       bar:hide()
     end
-  end)
-  pending:start()
+    return true
+  end
+
+  local function disconnected()
+    bar:hide()
+    retry:start()
+  end
+  subscription = hs.task.new("/opt/homebrew/bin/aerospace", disconnected, receive, { "subscribe", "mode-changed" })
+  if not subscription or not subscription:start() then disconnected() end
 end
 
-hs.urlevent.bind("binding-mode", update)
-update()
+retry = hs.timer.delayed.new(3, subscribe)
+subscribe()
+hs.shutdownCallback = function()
+  retry:stop()
+  if subscription then subscription:setCallback(nil):terminate() end
+end
