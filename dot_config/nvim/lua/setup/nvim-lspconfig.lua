@@ -78,6 +78,12 @@ return function()
   vim.lsp.codelens.enable()
   vim.lsp.inlay_hint.enable()
 
+  -- java-debug runs inside jdtls, which then starts the Java debug sessions nvim-dap asks for.
+  local java_debug = vim.fn.stdpath("data") .. "/mason/packages/java-debug-adapter/extension/server"
+  vim.lsp.config("jdtls", {
+    init_options = { bundles = vim.fn.glob(java_debug .. "/com.microsoft.java.debug.plugin-*.jar", true, true) },
+  })
+
   -- sourcekit-lsp comes with Xcode, so Mason does not install it.
   if vim.fn.has("mac") == 1 then
     vim.lsp.config("sourcekit", {

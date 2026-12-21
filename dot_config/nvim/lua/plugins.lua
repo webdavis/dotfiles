@@ -135,6 +135,17 @@ local function save_current_buffer_breakpoints()
   end
 end
 
+-- A Swift buffer while xcodebuild runs, whose session and breakpoints xcodebuild keeps.
+local function in_swift_project()
+  return vim.bo.filetype == "swift" and package.loaded["xcodebuild"] ~= nil
+end
+
+local function save_swift_breakpoints()
+  if in_swift_project() then
+    save_current_buffer_breakpoints()
+  end
+end
+
 local function act(fn)
   return function()
     fn(require("harpoon"))
@@ -753,9 +764,122 @@ return {
   { src = "https://github.com/nvim-tree/nvim-web-devicons" },
   { src = "https://github.com/ColinKennedy/mega.logging" },
   { src = "https://github.com/ColinKennedy/mega.cmdparse" },
-  { src = "https://github.com/mfussenegger/nvim-dap" },
-  { src = "https://github.com/nvim-neotest/nvim-nio" },
-  { src = "https://github.com/rcarriga/nvim-dap-ui" },
+  {
+    src = "https://github.com/mfussenegger/nvim-dap",
+    when = "used",
+    -- nvim-jdtls and rustaceanvim try `require("dap")` when their server attaches, which would load it.
+    wake = false,
+    setup = setup_from("nvim-dap"),
+    cmds = {
+      "DapContinue",
+      "DapNew",
+      "DapToggleBreakpoint",
+      "DapClearBreakpoints",
+      "DapToggleRepl",
+      "DapStepOver",
+      "DapStepInto",
+      "DapStepOut",
+      "DapPause",
+      "DapTerminate",
+      "DapDisconnect",
+      "DapRestartFrame",
+      "DapEval",
+      "DapShowLog",
+      "DapSetLogLevel",
+    },
+    keys = {
+      {
+        "<leader>Db",
+        function()
+          require("dap").toggle_breakpoint()
+          save_swift_breakpoints()
+        end,
+        desc = "Debug: toggle breakpoint",
+      },
+      {
+        "<leader>DB",
+        function()
+          require("dap").set_breakpoint(vim.fn.input("Breakpoint condition: "))
+          save_swift_breakpoints()
+        end,
+        desc = "Debug: conditional breakpoint",
+      },
+      {
+        "<leader>Dm",
+        function()
+          require("dap").set_breakpoint(nil, nil, vim.fn.input("Breakpoint message: "))
+          save_swift_breakpoints()
+        end,
+        desc = "Debug: toggle message breakpoint",
+      },
+      {
+        "<leader>Dc",
+        function()
+          require("dap").continue()
+        end,
+        desc = "Debug: continue",
+      },
+      {
+        "<leader>Do",
+        function()
+          require("dap").step_over()
+        end,
+        desc = "Debug: step over",
+      },
+      {
+        "<leader>Di",
+        function()
+          require("dap").step_into()
+        end,
+        desc = "Debug: step into",
+      },
+      {
+        "<leader>DO",
+        function()
+          require("dap").step_out()
+        end,
+        desc = "Debug: step out",
+      },
+      {
+        "<leader>Dx",
+        function()
+          if in_swift_project() then
+            require("xcodebuild.integrations.dap").terminate_session()
+          else
+            require("dap").terminate()
+          end
+        end,
+        desc = "Debug: terminate",
+      },
+      {
+        "<leader>Du",
+        function()
+          require("dapui").toggle()
+        end,
+        desc = "Debug: toggle dap-ui panel",
+      },
+      { "<F5>", "<cmd>DapContinue<cr>", desc = "Debug: continue" },
+      { "<F10>", "<cmd>DapStepOver<cr>", desc = "Debug: step over" },
+      { "<F11>", "<cmd>DapStepInto<cr>", desc = "Debug: step into" },
+      { "<F12>", "<cmd>DapStepOut<cr>", desc = "Debug: step out" },
+    },
+  },
+  { src = "https://github.com/nvim-neotest/nvim-nio", when = "used" },
+  { src = "https://github.com/rcarriga/nvim-dap-ui", when = "used" },
+  { src = "https://github.com/theHamsta/nvim-dap-virtual-text", when = "used" },
+  {
+    src = "https://github.com/jbyuki/one-small-step-for-vimkind",
+    when = "used",
+    keys = {
+      {
+        "<leader>Dl",
+        function()
+          require("osv").launch({ port = 8086 })
+        end,
+        desc = "Debug: let another Neovim debug this one's Lua",
+      },
+    },
+  },
   { src = "https://github.com/tpope/vim-rhubarb" },
 
   -- Opening or creating a file.
@@ -1000,72 +1124,6 @@ return {
       { "<leader>xE", "<cmd>XcodebuildEditEnvVars<cr>", desc = "Xcode: edit env vars" },
       { "<leader>xR", "<cmd>XcodebuildEditRunArgs<cr>", desc = "Xcode: edit run args" },
       { "<leader>xx", "<cmd>XcodebuildPicker<cr>", desc = "Xcode: available actions" },
-      {
-        "<leader>Db",
-        function()
-          require("dap").toggle_breakpoint()
-          save_current_buffer_breakpoints()
-        end,
-        desc = "Debug: toggle breakpoint",
-      },
-      {
-        "<leader>DB",
-        function()
-          require("dap").set_breakpoint(vim.fn.input("Breakpoint condition: "))
-          save_current_buffer_breakpoints()
-        end,
-        desc = "Debug: conditional breakpoint",
-      },
-      {
-        "<leader>Dm",
-        function()
-          require("dap").set_breakpoint(nil, nil, vim.fn.input("Breakpoint message: "))
-          save_current_buffer_breakpoints()
-        end,
-        desc = "Debug: toggle message breakpoint",
-      },
-      {
-        "<leader>Dc",
-        function()
-          require("dap").continue()
-        end,
-        desc = "Debug: continue",
-      },
-      {
-        "<leader>Do",
-        function()
-          require("dap").step_over()
-        end,
-        desc = "Debug: step over",
-      },
-      {
-        "<leader>Di",
-        function()
-          require("dap").step_into()
-        end,
-        desc = "Debug: step into",
-      },
-      {
-        "<leader>DO",
-        function()
-          require("dap").step_out()
-        end,
-        desc = "Debug: step out",
-      },
-      {
-        "<leader>Dx",
-        function()
-          require("xcodebuild.integrations.dap").terminate_session()
-        end,
-        desc = "Debug: terminate",
-      },
-      {
-        "<leader>Du",
-        function()
-          require("dapui").toggle()
-        end,
-        desc = "Debug: toggle dap-ui panel",
-      },
     } or nil,
     cmds = vim.fn.has("mac") == 1 and {
       "XcodebuildSetup",

@@ -26,3 +26,14 @@ vim.g.no_plugin_maps = true
 
 -- Holds the status line's place until lualine draws, right after the first screen.
 vim.o.statusline = " "
+
+-- rustaceanvim debugs Rust. Its configurations come from `:RustLsp debuggables`, not from a cargo
+-- build of every target each time rust-analyzer attaches.
+vim.g.rustaceanvim = { dap = { autoload_configurations = false } }
+
+-- rustaceanvim looks for nvim-dap only when its debug module first loads, and a `require` does not
+-- load nvim-dap, so nvim-dap loads just before that module.
+package.preload["rustaceanvim.dap"] = function(name)
+  require("pantry.packtools").load("nvim-dap")
+  return assert(loadfile(vim.api.nvim_get_runtime_file("lua/rustaceanvim/dap.lua", false)[1]))(name)
+end

@@ -143,7 +143,9 @@ return function()
     end
   end)
 
-  -- Registers the debugger commands, which the ordinary setup path skips.
+  -- Registers the debugger commands, which the ordinary setup path skips. They need nvim-dap, which
+  -- a `require` does not load.
+  require("pantry.packtools").load("nvim-dap")
   require("xcodebuild.integrations.dap").setup()
   -- Waits ten seconds for the debugger to start listening. On a busy machine it needs longer
   -- than nvim-dap's default wait, and attaching then fails with a refused connection.
@@ -201,18 +203,6 @@ return function()
       end
     end
     return class, tests
-  end
-
-  local dap, dapui = require("dap"), require("dapui")
-  dapui.setup()
-  dap.listeners.after.event_initialized["dapui_config"] = function()
-    dapui.open()
-  end
-  dap.listeners.before.event_terminated["dapui_config"] = function()
-    dapui.close()
-  end
-  dap.listeners.before.event_exited["dapui_config"] = function()
-    dapui.close()
   end
 
   -- pns armed itself at startup, before xcodebuild was loaded, so it arms again now.
