@@ -1,3 +1,24 @@
+-- Asks for the program to debug, starting from `folder` under the working directory.
+local function program_in(folder)
+  return function()
+    return vim.fn.input("Program: ", vim.fs.joinpath(vim.fn.getcwd(), folder), "file")
+  end
+end
+
+-- C and C++ through codelldb. Mason's folder is first on PATH, so the adapter runs by name.
+local function codelldb(dap)
+  dap.adapters.codelldb = {
+    type = "server",
+    port = "${port}",
+    executable = { command = "codelldb", args = { "--port", "${port}" } },
+  }
+  local launch = {
+    { name = "Launch", type = "codelldb", request = "launch", program = program_in(""), cwd = "${workspaceFolder}" },
+  }
+  dap.configurations.c = launch
+  dap.configurations.cpp = launch
+end
+
 -- Python through debugpy, running the project's virtual environment when it has one.
 local function debugpy(dap)
   dap.adapters.python = { type = "executable", command = "debugpy-adapter" }
@@ -117,6 +138,7 @@ return function()
   -- preLaunchTask and postDebugTask run as overseer tasks.
   require("overseer").enable_dap()
 
+  codelldb(dap)
   debugpy(dap)
   js_debug(dap)
   bashdb(dap)
