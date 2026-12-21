@@ -17,7 +17,9 @@ rex.bind("resize/shift+j", "pane.resize", { direction = "down", amount = 15 })
 rex.bind("resize/shift+k", "pane.resize", { direction = "up", amount = 15 })
 rex.bind("resize/shift+l", "pane.resize", { direction = "right", amount = 15 })
 rex.bind("resize/=", "pane.balance")
+rex.bind("resize/b", "pane.balance")
 rex.bind("resize/enter", "client.mode.exit")
+rex.bind("resize/escape", "client.mode.exit")
 
 rex.unbind("alt+cmd+enter", "pane.float")
 rex.unbind("cmd+f", "client.find.open")
@@ -139,6 +141,35 @@ rex.action({
   end,
 })
 
+local function move_session(step)
+  return function(ctx)
+    local result, err = rex.call("session.list", {})
+    if not result then
+      error(err, 0)
+    end
+    local sessions = result.sessions
+    for i, session in ipairs(sessions) do
+      if session.session_id == ctx.session_id then
+        if not sessions[i + step] then
+          return
+        end
+        local before = sessions[step < 0 and i - 1 or i + 2]
+        local moved, failure = rex.call("session.move", {
+          session_id = ctx.session_id,
+          before_session_id = before and before.session_id,
+        })
+        if not moved then
+          error(failure, 0)
+        end
+        return
+      end
+    end
+  end
+end
+
+rex.action({ name = "move_session_back", title = "Move Session Backward", run = move_session(-1) })
+rex.action({ name = "move_session_forward", title = "Move Session Forward", run = move_session(1) })
+
 local prefix = "ctrl+d>"
 
 -- Each row: action, prefix key(s), direct key(s), arguments.
@@ -146,73 +177,75 @@ local prefix = "ctrl+d>"
 local keys = {
   { "pane.send_key", "ctrl+d", nil, { key = "ctrl+d" } },
 
-  { "client.tab.next", "n" },
-  { "client.tab.previous", "p" },
-  { "client.tab.move", "shift+n", nil, { direction = "forward" } },
-  { "client.tab.move", "shift+p", nil, { direction = "backward" } },
-  { "client.tab.new", "c", "shift+cmd+n" },
-  { "client.tab.rename", { "alt+n", "," }, "shift+cmd+'" },
+  { "client.tab.next", "n", "cmd+n" },
+  { "client.tab.previous", "p", "cmd+p" },
+  { "client.tab.move", "ctrl+n", "shift+cmd+n", { direction = "forward" } },
+  { "client.tab.move", "ctrl+p", "shift+cmd+p", { direction = "backward" } },
+  { "client.tab.new", "c", "shift+cmd+;" },
+  { "client.tab.rename", ",", "shift+cmd+," },
   { "client.tab.close", "shift+x", "shift+cmd+w" },
 
-  { "session.next", "shift+0", "ctrl+cmd+]" },
-  { "session.previous", "shift+9", "ctrl+cmd+[" },
-  { "session.new", "shift+c" },
-  { "session.rename", { "alt+[", "ctrl+," }, "ctrl+cmd+'" },
+  { "session.next", "shift+0", "shift+cmd+0" },
+  { "session.previous", "shift+9", "shift+cmd+9" },
+  { "move_session_back", nil, "ctrl+cmd+9" },
+  { "move_session_forward", nil, "ctrl+cmd+0" },
+  { "session.new", "shift+c", "ctrl+cmd+;" },
+  { "session.rename", "ctrl+,", "ctrl+cmd+," },
   { "session.close", "ctrl+x", "ctrl+cmd+w" },
-  { "session.undo_close", nil, "ctrl+cmd+z" },
-  { "session.switch", nil, "ctrl+cmd+s" },
-  { "sesh_pick", "s" },
-  { "sesh_url", "u" },
+  { "session.undo_close", "shift+z", "ctrl+cmd+z" },
+  { "session.switch", "ctrl+s", "ctrl+cmd+s" },
+  { "sesh_pick", "s", "cmd+s" },
+  { "sesh_url", "u", "cmd+u" },
 
-  { "pane.split", "h", nil, { direction = "left" } },
-  { "pane.split", { "j", "shift+'" }, nil, { direction = "down" } },
-  { "pane.split", "k", nil, { direction = "up" } },
-  { "pane.split", { "l", "shift+5" }, nil, { direction = "right" } },
-  { "pane.split.auto", nil, "cmd+n" },
-  { "pane.move", "shift+h", nil, { direction = "left" } },
-  { "pane.move", "shift+j", nil, { direction = "down" } },
-  { "pane.move", "shift+k", nil, { direction = "up" } },
-  { "pane.move", "shift+l", nil, { direction = "right" } },
-  { "pane.move.left", nil, "shift+cmd+h" },
-  { "pane.move.right", nil, "shift+cmd+l" },
-  { "pane.move.up", nil, "shift+cmd+k" },
-  { "pane.move.down", nil, "shift+cmd+j" },
-  { "pane.move_to_tab", nil, "cmd+m" },
-  { "pane.move_to_new_tab", nil, "shift+cmd+m" },
-  { "pane.rename", { "alt+h", "shift+," }, "cmd+'" },
-  { "pane.close", "x" },
-  { "pane.zoom", nil, "cmd+shift+=" },
-  { "pane.float", nil, "cmd+f" },
-  { "pane.new_floating", "f", "shift+cmd+f" },
-  { "pane.minimize_floating", nil, "shift+cmd+space" },
-  { "pane.minimize_all_floating", nil, "ctrl+shift+cmd+space" },
-  { "pane.view_activity", nil, "cmd+." },
-  { "pane.go_to", nil, "shift+cmd+p" },
-  { "pane.copy_mode.enter", "[" },
+  { "pane.split", "h", "shift+cmd+h", { direction = "left" } },
+  { "pane.split", { "j", "shift+'" }, "shift+cmd+j", { direction = "down" } },
+  { "pane.split", "k", "shift+cmd+k", { direction = "up" } },
+  { "pane.split", { "l", "shift+5" }, "shift+cmd+l", { direction = "right" } },
+  { "pane.split.auto", ";", "cmd+;" },
+  { "pane.move", "shift+h", "ctrl+cmd+h", { direction = "left" } },
+  { "pane.move", "shift+j", "ctrl+cmd+j", { direction = "down" } },
+  { "pane.move", "shift+k", "ctrl+cmd+k", { direction = "up" } },
+  { "pane.move", "shift+l", "ctrl+cmd+l", { direction = "right" } },
+  { "pane.move.left", nil },
+  { "pane.move.right", nil },
+  { "pane.move.up", nil },
+  { "pane.move.down", nil },
+  { "pane.move_to_tab", "shift+m", "shift+cmd+m" },
+  { "pane.move_to_new_tab", "m", "cmd+m" },
+  { "pane.rename", "shift+,", "ctrl+shift+," },
+  { "pane.close", "x", "cmd+w" },
+  { "pane.zoom", "=", "shift+cmd+=" },
+  { "pane.float", "shift+f", "shift+cmd+f" },
+  { "pane.new_floating", "f", "cmd+f" },
+  { "pane.minimize_floating", "space", "shift+cmd+space" },
+  { "pane.minimize_all_floating", "ctrl+space", "ctrl+cmd+space" },
+  { "pane.view_activity", ".", "cmd+." },
+  { "pane.go_to", nil },
+  { "pane.copy_mode.enter", "[", "cmd+[" },
   { "enter_copy_mode_and_search", "/", "cmd+/" },
-  { "client.mode.enter", "r", nil, { name = "resize" } },
+  { "client.mode.enter", "r", "cmd+r", { name = "resize" } },
 
   { "client.scroll.lines", nil, "cmd+e", { count = 3 } },
   { "client.scroll.lines", nil, "cmd+y", { count = -3 } },
   { "client.scroll.page_down", nil, "shift+cmd+e" },
   { "client.scroll.page_up", nil, "shift+cmd+y" },
-  { "client.scroll.bottom", nil, "ctrl+cmd+e" },
-  { "client.scroll.top", nil, "ctrl+cmd+y" },
+  { "client.scroll.bottom", "ctrl+e", "ctrl+cmd+e" },
+  { "client.scroll.top", "ctrl+y", "ctrl+cmd+y" },
   { "client.prompt.previous", nil, "ctrl+cmd+p" },
   { "client.prompt.next", nil, "ctrl+cmd+n" },
-  { "client.navigate.back", nil, "cmd+o" },
-  { "client.navigate.forward", nil, "cmd+i" },
+  { "client.navigate.back", "o", "cmd+o" },
+  { "client.navigate.forward", "i", "cmd+i" },
 
-  { "client.sidebar.toggle", nil, "cmd+b" },
-  { "client.sidebar.activity.toggle", nil, "shift+cmd+." },
-  { "client.notice.dismiss", nil, "cmd+d" },
-  { "client.palette.toggle", nil, "cmd+p" },
-  { "client.quick_terminal.toggle", nil, "ctrl+cmd+space" },
-  { "client.key_hints.show", "shift+/" },
-  { "client.config.reload", "shift+r" },
-  { "client.quick_look", "shift+u" },
-  { "client.update.install", nil, "shift+cmd+u" },
-  { "smart_paste", nil, "cmd+v" },
+  { "client.sidebar.toggle", "b", "cmd+b" },
+  { "client.sidebar.activity.toggle", "shift+.", "shift+cmd+." },
+  { "client.notice.dismiss", "d", "cmd+d" },
+  { "client.palette.toggle", nil },
+  { "client.quick_terminal.toggle", nil },
+  { "client.key_hints.show", "shift+/", "shift+cmd+/" },
+  { "client.config.reload", "shift+r", "shift+cmd+r" },
+  { "client.quick_look", "alt+l", "alt+cmd+l" },
+  { "client.update.install", nil, "ctrl+cmd+u" },
+  { "smart_paste", "v", "cmd+v" },
 }
 
 for index = 1, 9 do
