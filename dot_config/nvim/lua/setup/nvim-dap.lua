@@ -5,18 +5,27 @@ local function program_in(folder)
   end
 end
 
--- C and C++ through codelldb. Mason's folder is first on PATH, so the adapter runs by name.
+-- C, C++ and Zig through codelldb. Mason's folder is first on PATH, so the adapter runs by name.
 local function codelldb(dap)
   dap.adapters.codelldb = {
     type = "server",
     port = "${port}",
     executable = { command = "codelldb", args = { "--port", "${port}" } },
   }
-  local launch = {
-    { name = "Launch", type = "codelldb", request = "launch", program = program_in(""), cwd = "${workspaceFolder}" },
-  }
-  dap.configurations.c = launch
-  dap.configurations.cpp = launch
+  local function launch(folder)
+    return {
+      {
+        name = "Launch",
+        type = "codelldb",
+        request = "launch",
+        program = program_in(folder),
+        cwd = "${workspaceFolder}",
+      },
+    }
+  end
+  dap.configurations.c = launch("")
+  dap.configurations.cpp = launch("")
+  dap.configurations.zig = launch("zig-out/bin/")
 end
 
 -- Python through debugpy, running the project's virtual environment when it has one.
