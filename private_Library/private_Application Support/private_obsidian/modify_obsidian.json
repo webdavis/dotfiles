@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+
+current=$(cat; printf x)
+current=${current%x}
+if printf '%s' "$current" | jq -es 'length == 1 and .[0].cli == true' >/dev/null; then
+  printf '%s' "$current"
+  exit 0
+fi
+
+printf '%s' "$current" | jq -cej -s '
+  if length == 0 then {cli: true}
+  elif length != 1 or (.[0] | type) != "object" then error("Expected one Obsidian settings object")
+  elif have_decnum then .[0] | .cli = true
+  else error("Obsidian settings require jq with decimal precision") end
+'
