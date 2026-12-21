@@ -10,9 +10,6 @@ local targets = {
 }
 local modifiers = { command = "Cmd", control = "Ctrl" }
 local labels = {
-  ["keepassxc-search"] = "KeePassXC (Search)",
-  ["clipboard-history"] = "Clipboard History",
-  ["switch-windows"] = "Switch Windows",
   ["quick_terminal.toggle"] = "Rex (Quick Terminal)",
   ["espanso restart"] = "Restart Espanso",
   ["make new window"] = "Dia (New Window)",
@@ -102,7 +99,7 @@ local function shortcut(item, bindings)
   end
   local id = prefix .. (targets[output.key_code] or output.key_code)
   local command = bindings[id]
-  if not command or command:find("tab-shortcuts", 1, true) then
+  if not command then
     return
   end
   local chord = "Tab+"
@@ -116,6 +113,9 @@ return function(bindings)
   local config = assert(hs.json.read(os.getenv("HOME") .. "/.config/karabiner/karabiner.json"))
   local profile = hs.fnutils.find(config.profiles, function(p) return p.selected end)
   local rows = { row("mini", "Fantastical (Menu Bar Window)", "Tab+C") }
+  for key, command in pairs(require("raycast").commands) do
+    rows[#rows + 1] = row(key, command.label, "Tab+" .. key:upper())
+  end
   for _, rule in ipairs(profile.complex_modifications.rules) do
     for _, item in ipairs(rule.manipulators) do
       for _, condition in ipairs(item.conditions or {}) do

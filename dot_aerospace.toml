@@ -48,9 +48,6 @@ default-root-container-orientation = 'auto' # Wide monitors lay windows side by 
     cmd-alt-h = [] # Turns off "Hide Others".
 
     alt-ctrl-cmd-p = 'exec-and-forget open -a KeePassXC'
-    alt-ctrl-cmd-shift-p = 'exec-and-forget open -g hammerspoon://keepassxc-search'
-    alt-ctrl-cmd-shift-y = 'exec-and-forget open -g hammerspoon://clipboard-history'
-    alt-ctrl-cmd-slash = 'exec-and-forget open -g hammerspoon://switch-windows'
     alt-ctrl-cmd-shift-backtick = 'exec-and-forget open -na Brave\ Browser --args --incognito'
     alt-ctrl-cmd-shift-semicolon = 'exec-and-forget open -a Rex'
     alt-ctrl-cmd-shift-enter = 'exec-and-forget "$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex" -C "$(hostname -s)" do client.quick_terminal.toggle'
@@ -60,7 +57,6 @@ default-root-container-orientation = 'auto' # Wide monitors lay windows side by 
     alt-ctrl-cmd-shift-d = 'exec-and-forget open -a Discord'
     alt-ctrl-cmd-c = 'exec-and-forget open -a Fantastical'
     alt-ctrl-cmd-shift-f = 'exec-and-forget open -a Finder'
-    alt-ctrl-cmd-shift-i = 'exec-and-forget open -g hammerspoon://tab-shortcuts'
     alt-ctrl-cmd-shift-o = 'exec-and-forget open -a Obsidian'
     alt-ctrl-cmd-f19 = 'exec-and-forget open -a System\ Settings'
     alt-ctrl-cmd-shift-x = 'exec-and-forget open -a Xcode'

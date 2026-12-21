@@ -3,7 +3,7 @@ local aerospace = require("aerospace")
 local workspaceNames = require("workspace")
 require("resize")
 require("feedback")
-require("raycast")
+local raycast = require("raycast")
 local shortcuts = require("shortcuts")
 local rexRows = require("rex")
 
@@ -84,9 +84,12 @@ bridge:setCallback(function(message)
     return
   end
   local row = rows[message.body]
+  local app = previousApp
   close(true)
   if row and row.id == "mini" then
     hs.urlevent.openURL("x-fantastical-mini://show/mini")
+  elseif row and raycast.commands[row.id] then
+    raycast.toggle(row.id, app)
   elseif row then
     aerospace({ "trigger-binding", "--mode", "main", row.id }, function(code, _, err)
       if code ~= 0 then
@@ -138,7 +141,7 @@ local function load()
 end
 
 load()
-hs.urlevent.bind("tab-shortcuts", function()
+hs.hotkey.bind({ "cmd", "ctrl", "alt", "shift" }, "i", function()
   if previousApp then
     close(true)
     return
