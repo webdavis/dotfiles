@@ -220,7 +220,7 @@ local keys = {
   { "pane.minimize_floating", "space", "shift+cmd+space" },
   { "pane.minimize_all_floating", "ctrl+space", "ctrl+cmd+space" },
   { "pane.view_activity", ".", "cmd+." },
-  { "pane.go_to", nil },
+  { "pane.go_to", nil, "cmd+j" },
   { "pane.copy_mode.enter", "[", "cmd+[" },
   { "enter_copy_mode_and_search", "/", "cmd+/" },
   { "client.mode.enter", "r", "cmd+r", { name = "resize" } },
