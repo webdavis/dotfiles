@@ -114,6 +114,34 @@ return function()
       return shell(cmd, ...)
     end
   end)
+  -- The saved report holds only the last action, so a build would drop the last test results that
+  -- a restart brings back. A plain build's report keeps those already on disk. A test action's
+  -- report never does, so a failed test run shows no old results.
+  local plain_build = false
+  wrap("xcodebuild.project.builder", "build_project", function(build_project)
+    return function(build_opts, ...)
+      plain_build = not (build_opts and build_opts.buildForTesting)
+      return build_project(build_opts, ...)
+    end
+  end)
+  wrap("xcodebuild.project.appdata", "write_report", function(write_report)
+    return function(report)
+      local keep_tests = plain_build
+      plain_build = false
+      local saved = keep_tests and (report.testsCount or 0) == 0 and require("xcodebuild.project.appdata").read_report()
+      if not saved or (saved.testsCount or 0) == 0 then
+        return write_report(report)
+      end
+      local kept = vim.tbl_extend("force", report, {
+        tests = saved.tests,
+        testsCount = saved.testsCount,
+        failedTestsCount = saved.failedTestsCount,
+        testErrors = saved.testErrors,
+        usesSwiftTesting = saved.usesSwiftTesting,
+      })
+      write_report(kept)
+    end
+  end)
 
   -- Registers the debugger commands, which the ordinary setup path skips.
   require("xcodebuild.integrations.dap").setup()
