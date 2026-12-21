@@ -233,6 +233,14 @@ local function netcoredbg(dap)
   dap.configurations.fsharp = launch
 end
 
+-- PHP through php-debug-adapter, listening for Xdebug on its default port.
+local function php_debug_adapter(dap)
+  dap.adapters.php = { type = "executable", command = "php-debug-adapter" }
+  dap.configurations.php = {
+    { name = "Listen for Xdebug", type = "php", request = "launch", port = 9003 },
+  }
+end
+
 return function()
   local dap, dapui = require("dap"), require("dapui")
   dapui.setup()
@@ -263,4 +271,5 @@ return function()
   haskell_debug_adapter(dap)
   kotlin_debug_adapter(dap)
   netcoredbg(dap)
+  php_debug_adapter(dap)
 end

@@ -16,6 +16,7 @@ return function()
       "kotlin-debug-adapter",
       "netcoredbg",
       "perl-debug-adapter",
+      "php-debug-adapter",
       "dotenv-linter",
       "editorconfig-checker",
       "gofumpt",
