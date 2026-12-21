@@ -67,6 +67,27 @@ local function osv(dap)
   }
 end
 
+-- Elixir through elixir-ls's debugger, which runs a mix task in the project.
+local function elixir_ls(dap)
+  dap.adapters.mix_task = { type = "executable", command = "elixir-ls-debugger" }
+  local function task(name, args)
+    return {
+      name = "mix " .. name,
+      type = "mix_task",
+      request = "launch",
+      task = name,
+      taskArgs = args,
+      projectDir = "${workspaceFolder}",
+    }
+  end
+  dap.configurations.elixir = {
+    task("run", {}),
+    vim.tbl_extend("force", task("test", { "--trace" }), {
+      requireFiles = { "test/**/test_helper.exs", "test/**/*_test.exs" },
+    }),
+  }
+end
+
 return function()
   local dap, dapui = require("dap"), require("dapui")
   dapui.setup()
@@ -87,4 +108,5 @@ return function()
   js_debug(dap)
   bashdb(dap)
   osv(dap)
+  elixir_ls(dap)
 end
