@@ -88,6 +88,14 @@ local function elixir_ls(dap)
   }
 end
 
+-- Perl through perl-debug-adapter, which drives Perl's own debugger.
+local function perl_debug(dap)
+  dap.adapters.perl = { type = "executable", command = "perl-debug-adapter" }
+  dap.configurations.perl = {
+    { name = "Launch file", type = "perl", request = "launch", program = "${file}", cwd = "${workspaceFolder}" },
+  }
+end
+
 return function()
   local dap, dapui = require("dap"), require("dapui")
   dapui.setup()
@@ -109,4 +117,5 @@ return function()
   bashdb(dap)
   osv(dap)
   elixir_ls(dap)
+  perl_debug(dap)
 end

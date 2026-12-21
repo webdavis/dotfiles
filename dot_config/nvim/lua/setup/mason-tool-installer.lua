@@ -11,6 +11,7 @@ return function()
       "codelldb",
       "debugpy",
       "js-debug-adapter",
+      "perl-debug-adapter",
       "dotenv-linter",
       "editorconfig-checker",
       "gofumpt",
