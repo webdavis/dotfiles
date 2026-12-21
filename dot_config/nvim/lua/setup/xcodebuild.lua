@@ -77,6 +77,72 @@ return function()
   if vim.v.vim_did_enter == 1 then
     require("xcodebuild.project.appdata").load_last_report()
   end
+  -- In a project that keeps its own file list, the project-management commands change files on
+  -- disk only. Left to them, they write file references that Xcode then builds twice or misses.
+  local function project_keeps_file_list()
+    local xcodeproj = require("xcodebuild.project.config").settings.xcodeproj
+    return xcodeproj and xcode_keeps_file_list(xcodeproj)
+  end
+  -- Replaces a plugin function with `make(original)`, and warns when an update removed it.
+  local function wrap(module_name, name, make)
+    local found, module = pcall(require, module_name)
+    if not found or type(module[name]) ~= "function" then
+      vim.notify(
+        module_name .. "." .. name .. " is gone, so its fix in setup/xcodebuild.lua is off",
+        vim.log.levels.WARN
+      )
+      return
+    end
+    module[name] = make(module[name])
+  end
+  wrap("xcodebuild.project.manager", "add_file", function(add_file)
+    return function(filepath, callback, add_opts)
+      if project_keeps_file_list() then
+        return callback and callback()
+      end
+      add_file(filepath, callback, add_opts)
+    end
+  end)
+  wrap("xcodebuild.util", "shell", function(shell)
+    return function(cmd, ...)
+      local writes_project = type(cmd) == "string" and cmd:find("^xcp ") and not cmd:find("^xcp list%-targets")
+      if writes_project and project_keeps_file_list() then
+        -- The manager reads this file for the command's errors, so an old error must not linger.
+        io.open("/tmp/xcodebuild_project_manager", "w"):close()
+        return {}
+      end
+      return shell(cmd, ...)
+    end
+  end)
+  -- The saved report holds only the last action, so a build would drop the last test results that
+  -- a restart brings back. A plain build's report keeps those already on disk. A test action's
+  -- report never does, so a failed test run shows no old results.
+  local plain_build = false
+  wrap("xcodebuild.project.builder", "build_project", function(build_project)
+    return function(build_opts, ...)
+      plain_build = not (build_opts and build_opts.buildForTesting)
+      return build_project(build_opts, ...)
+    end
+  end)
+  wrap("xcodebuild.project.appdata", "write_report", function(write_report)
+    return function(report)
+      local keep_tests = plain_build
+      plain_build = false
+      local saved = keep_tests and (report.testsCount or 0) == 0 and require("xcodebuild.project.appdata").read_report()
+      if not saved or (saved.testsCount or 0) == 0 then
+        return write_report(report)
+      end
+      local kept = vim.tbl_extend("force", report, {
+        tests = saved.tests,
+        testsCount = saved.testsCount,
+        failedTestsCount = saved.failedTestsCount,
+        testErrors = saved.testErrors,
+        usesSwiftTesting = saved.usesSwiftTesting,
+      })
+      write_report(kept)
+    end
+  end)
+
   -- Registers the debugger commands, which the ordinary setup path skips.
   require("xcodebuild.integrations.dap").setup()
   -- Waits ten seconds for the debugger to start listening. On a busy machine it needs longer
