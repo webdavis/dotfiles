@@ -234,8 +234,8 @@ local keys = {
   { "client.scroll.top", "ctrl+y", "ctrl+cmd+y" },
   { "client.prompt.previous", "ctrl+p", "ctrl+cmd+p" },
   { "client.prompt.next", "ctrl+n", "ctrl+cmd+n" },
-  { "client.navigate.back", "o", "cmd+o" },
-  { "client.navigate.forward", "i", "cmd+i" },
+  { "client.navigate.back", nil, "cmd+o" },
+  { "client.navigate.forward", nil, "cmd+i" },
 
   { "client.sidebar.toggle", "b", "cmd+b" },
   { "client.sidebar.activity.toggle", "shift+.", "shift+cmd+." },
