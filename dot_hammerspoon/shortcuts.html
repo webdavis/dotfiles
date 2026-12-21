@@ -111,6 +111,15 @@ function changeGroup(index) {
   }
   render(); input.focus();
 }
+function resetDashboard() {
+  if (!group && !input.value && !expanded) {
+    if (selected || list.scrollTop) { list.scrollTop = 0; select(0); }
+    input.focus();
+    return;
+  }
+  input.value = '';
+  changeGroup(0);
+}
 groups.forEach((name,i) => {
   const b = document.createElement('button'); b.textContent = name;
   b.onclick = () => changeGroup(i); document.querySelector('nav').append(b);

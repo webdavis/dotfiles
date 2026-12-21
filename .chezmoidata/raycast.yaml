@@ -1,0 +1,14 @@
+raycast:
+  p:
+    section: KeePassXC
+    command: Search
+    label: KeePassXC (Search)
+    path: pabroux/keepassxc/search
+  "y":
+    section: Clipboard History
+    command: Clipboard History
+    path: raycast/clipboard-history/clipboard-history
+  "/":
+    section: Navigation
+    command: Switch Windows
+    path: raycast/navigation/switch-windows

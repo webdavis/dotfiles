@@ -1,0 +1,5 @@
+return {
+{{- range $key, $item := .raycast }}
+  [{{ $key | quote }}] = { label = {{ get $item "label" | default $item.command | quote }}, path = {{ $item.path | quote }} },
+{{- end }}
+}

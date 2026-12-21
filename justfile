@@ -71,6 +71,9 @@ check-keepass:
 raycast-import:
   ./scripts/raycast-import.sh
 
+raycast-sync:
+  set -o pipefail; chezmoi --source "$PWD" execute-template < .chezmoiscripts/run_onchange_after_49-raycast-shortcuts.sh.tmpl | bash
+
 # Refresh skills through the weekly uu lanes.
 update-skills:
   ~/.cargo/bin/uu run skills
