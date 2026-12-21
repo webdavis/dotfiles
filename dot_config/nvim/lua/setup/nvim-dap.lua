@@ -31,17 +31,43 @@ local function js_debug(dap)
   dap.configurations.typescript = launch
 end
 
+-- Bash through bash-debug-adapter and the bashdb it ships. bashdb needs bash 5, which macOS's /bin/bash is not.
+local function bashdb(dap)
+  dap.adapters.bashdb = { type = "executable", command = "bash-debug-adapter", name = "bashdb" }
+  local bashdb_dir = vim.fn.stdpath("data") .. "/mason/packages/bash-debug-adapter/extension/bashdb_dir"
+  local launch = {
+    {
+      name = "Launch file",
+      type = "bashdb",
+      request = "launch",
+      program = "${file}",
+      cwd = "${workspaceFolder}",
+      args = {},
+      env = {},
+      pathBashdb = bashdb_dir .. "/bashdb",
+      pathBashdbLib = bashdb_dir,
+      pathBash = "bash",
+      pathCat = "cat",
+      pathMkfifo = "mkfifo",
+      pathPkill = "pkill",
+      terminalKind = "integrated",
+    },
+  }
+  dap.configurations.sh = launch
+  dap.configurations.bash = launch
+end
+
 return function()
   local dap, dapui = require("dap"), require("dapui")
   dapui.setup()
   dap.listeners.after.event_initialized["dapui_config"] = function()
     dapui.open()
   end
-  dap.listeners.before.event_terminated["dapui_config"] = function()
-    dapui.close()
-  end
-  dap.listeners.before.event_exited["dapui_config"] = function()
-    dapui.close()
+  -- Closes when the last session ends, also for adapters such as bashdb's that send no terminated event.
+  dap.listeners.on_session["dapui_config"] = function(_, new)
+    if not new then
+      dapui.close()
+    end
   end
   require("nvim-dap-virtual-text").setup({})
   -- preLaunchTask and postDebugTask run as overseer tasks.
@@ -49,4 +75,5 @@ return function()
 
   debugpy(dap)
   js_debug(dap)
+  bashdb(dap)
 end

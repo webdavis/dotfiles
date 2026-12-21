@@ -7,6 +7,7 @@ return function()
       "jq",
       "yq",
       "json-to-struct",
+      "bash-debug-adapter",
       "codelldb",
       "debugpy",
       "js-debug-adapter",
