@@ -254,9 +254,9 @@
       "src": "https://github.com/stevearc/overseer.nvim"
     },
     "pantry.nvim": {
-      "rev": "e3cc860992f51000df16649db027234b25d63388",
+      "rev": "92cb321465cf783d1053ef13135eb726c506b761",
       "src": "https://github.com/webdavis/pantry.nvim",
-      "version": "'e3cc860992f51000df16649db027234b25d63388'"
+      "version": "'92cb321465cf783d1053ef13135eb726c506b761'"
     },
     "plenary.nvim": {
       "rev": "74b06c6c75e4eeb3108ec01852001636d85a932b",
