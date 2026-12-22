@@ -316,7 +316,7 @@ rex.set("resume.trust.omp_new", { command = { omp }, flags = omp_flags })
 
 local pwe_loaded, pwe = pcall(require, "pwe")
 if pwe_loaded then
-  pwe.setup({ send_after = "ctrl+d" })
+  pwe.setup({ send_after = "ctrl+d", paste_keys = { "cmd+v", "ctrl+d>v" } })
 else
   print("pwe: its pane keys were not loaded: " .. tostring(pwe))
 end
