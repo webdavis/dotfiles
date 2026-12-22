@@ -33,7 +33,7 @@
 {{-     $ompNpmPackageNames = append $ompNpmPackageNames .package -}}
 {{-     $package := .package -}}
 {{-     range $setting, $value := get . "settings" | default dict -}}
-{{-       $ompNpmPackageSettings = append $ompNpmPackageSettings (printf "%s %s %s %s" $profile $package $setting $value) -}}
+{{-       $ompNpmPackageSettings = append $ompNpmPackageSettings (printf "%s %s %s %v" $profile $package $setting $value) -}}
 {{-     end -}}
 {{-   end -}}
 {{- end -}}
@@ -373,7 +373,7 @@ omp_npm_package_setting_in() {
   local settings_file
   settings_file="$(omp_folder_of "$profile")/plugins/omp-plugins.lock.json"
   if [[ -f $settings_file ]]; then
-    jq -r --arg package "$package" --arg setting "$setting" '.settings[$package][$setting] // empty' "$settings_file"
+    jq -r --arg package "$package" --arg setting "$setting" '.settings[$package][$setting] | select(. != null)' "$settings_file"
   fi
 }
 
