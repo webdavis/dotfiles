@@ -88,7 +88,7 @@
 {{-   $merged = setValueAtPath (list "skills" "enableAgentsUser") false $merged -}}
 {{-   $derived := includeTemplate "agent-derived.json.tmpl" . | fromJson -}}
 {{-   $merged = setValueAtPath (list "skills" "manualSkills") (concat $derived.on_demand_claude $derived.on_demand_omp | uniq | sortAlpha) $merged -}}
-{{-   $merged = setValueAtPath (list "compaction" "thresholdTokens") (fromYaml "500000") $merged -}}
+{{-   $merged = setValueAtPath (list "compaction" "thresholdTokens") (fromYaml "350000") $merged -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "default") "anthropic/claude-fable-5-2" $merged -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "plan") "anthropic/claude-fable-5-2:high" $merged -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "slow") "openai-codex/gpt-6.3-astra:persistent" $merged -}}
