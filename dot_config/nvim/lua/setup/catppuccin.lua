@@ -48,6 +48,7 @@ return function()
     custom_highlights = function(colors)
       return {
         PantryStickyContextLit = { fg = colors.peach, bold = true },
+        PantryClipboardPaste = { bg = colors.mauve, fg = colors.base },
         KeytoolsKey = { fg = colors.pink },
         KeytoolsGroup = { fg = colors.blue },
         -- The tabline's other files and tabs sit on a raised tab, apart from the bar behind them.
