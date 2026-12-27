@@ -34,6 +34,7 @@
 {{- $merged = setValueAtPath (list "advisor" "enabled") false $merged -}}
 
 {{- $merged = setValueAtPath (list "compaction" "idleEnabled") true $merged -}}
+{{- $merged = deleteValueAtPath "compaction.thresholdPercent" $merged -}}
 {{- $merged = setValueAtPath (list "lsp" "diagnosticsOnEdit") true $merged -}}
 {{- $merged = setValueAtPath (list "task" "enableLsp") true $merged -}}
 {{- $merged = setValueAtPath (list "task" "isolation" "enabled") true $merged -}}

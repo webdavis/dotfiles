@@ -23,7 +23,6 @@ collab:
 colorBlindMode: true
 compaction:
   handoffSaveToDisk: true
-  thresholdPercent: 60
 composer:
   predictionAlternatives: true
   predictions: true
