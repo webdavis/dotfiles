@@ -115,7 +115,7 @@ Follow the steps under "Command line Tool or App" and "Agent Skills and Plugins"
 - Update: `<leader>Pu`, read the changes, then `:write` to apply them or `:quit` to drop them.
 - pantry.nvim is the one plugin outside the list. `dot_config/nvim/lua/setup/pantry.lua` adds it with `vim.pack.add` before packtools starts, because packtools ships in it.
 - Lock file:
-  - `~/.config/nvim/nvim-pack-lock.json` is a link to `dot_config/nvim/lock/nvim-pack-lock.json`, so vim.pack writes plugin versions straight into this repo. Never edit it by hand.
+  - Neovim 0.13 or newer writes plugin versions directly to `dot_config/nvim/lock/nvim-pack-lock.json`. Set `packlockfile` before the first `vim.pack` call. Never edit the lock file by hand.
   - The next `chezmoi apply` publishes a changed lock file to `main` in a commit of its own. Leave the file out of other commits.
   - Undo an update: put the earlier lock back with `git restore dot_config/nvim/lock/nvim-pack-lock.json`, or with `git restore --source <commit> dot_config/nvim/lock/nvim-pack-lock.json` once the update is published and pulled. Then `<leader>Pr`.
 - Plugin that ships in the repo of a cargo-git program:

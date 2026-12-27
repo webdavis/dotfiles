@@ -6,7 +6,6 @@ set -euo pipefail
 
 readonly repo={{ .chezmoi.sourceDir | quote }}
 readonly lock_in_repo="dot_config/nvim/lock/nvim-pack-lock.json"
-readonly live_lock="$HOME/.config/nvim/nvim-pack-lock.json"
 
 # Git merges the lock file plugin by plugin only once it knows the merge driver that `.gitattributes` names.
 # The path is relative to the checkout, so every worktree of the repo runs its own copy of the driver.
@@ -18,8 +17,9 @@ main() {
   local report
   teach_git_to_merge_the_lock
   report="$(cd "$repo" && scripts/nvim-lock-publish.sh "$lock_in_repo" 2>&1)" || true
-  if [[ ! -L $live_lock ]]; then
-    report+="${report:+$'\n'}error[lock-not-linked]: $live_lock is not a link into this repo, so plugin updates are not being recorded."
+  local old_lock="$HOME/.config/nvim/nvim-pack-lock.json"
+  if [[ -f $old_lock && ! -L $old_lock ]]; then
+    report+="${report:+$'\n'}Neovim no longer reads $old_lock. Close older Neovim sessions and compare it with $repo/$lock_in_repo before discarding it."
   fi
   if [[ -z $report ]]; then
     return

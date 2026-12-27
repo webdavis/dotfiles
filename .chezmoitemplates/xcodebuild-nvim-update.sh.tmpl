@@ -3,7 +3,7 @@
 set -euo pipefail
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 
-readonly lock_file="{{ .chezmoi.homeDir }}/.config/nvim/nvim-pack-lock.json"
+readonly lock_file={{ joinPath .chezmoi.sourceDir "dot_config/nvim/lock/nvim-pack-lock.json" | quote }}
 readonly helper_dir="{{ .chezmoi.homeDir }}/Library/xcodebuild.nvim"
 readonly helper="$helper_dir/remote_debugger"
 readonly upstream="https://raw.githubusercontent.com/wojciech-kulik/xcodebuild.nvim"

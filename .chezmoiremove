@@ -10,3 +10,10 @@ Library/LaunchAgents/com.webdavis.osquery-*.plist
 
 # nvim-ansible is gone.
 .config/nvim/lua/setup/nvim-ansible.lua
+
+# Remove the old lock link without deleting a local copy.
+{{ with lstat (joinPath .chezmoi.homeDir ".config/nvim/nvim-pack-lock.json") }}
+{{ if eq .type "symlink" }}
+.config/nvim/nvim-pack-lock.json
+{{ end }}
+{{ end }}

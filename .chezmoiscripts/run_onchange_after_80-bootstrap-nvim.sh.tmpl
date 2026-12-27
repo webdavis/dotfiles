@@ -3,14 +3,15 @@
 
 set -euo pipefail
 
-# nvim-pack-lock.json {{ include (joinPath $nvim "lock/nvim-pack-lock.json") | sha256sum }}
+{{- $lock := joinPath $nvim "lock/nvim-pack-lock.json" }}
+# nvim-pack-lock.json {{ include $lock | sha256sum }}
 # lua/setup/mason-tool-installer.lua {{ include (joinPath $nvim "lua/setup/mason-tool-installer.lua") | sha256sum }}
 # lua/setup/mason-lspconfig.lua {{ include (joinPath $nvim "lua/setup/mason-lspconfig.lua") | sha256sum }}
 # lua/setup/nvim-treesitter.lua {{ include (joinPath $nvim "lua/setup/nvim-treesitter.lua") | sha256sum }}
 
 {{ includeTemplate "cli-print-style-lib.sh.tmpl" }}
 
-readonly lock_file={{ joinPath $nvim "lock/nvim-pack-lock.json" | quote }}
+readonly lock_file={{ $lock | quote }}
 readonly lock_is_complete={{ joinPath .chezmoi.sourceDir "scripts/nvim-lock-is-complete.sh" | quote }}
 
 readonly fnm_default_node_bin_directory="$HOME/.local/share/fnm/aliases/default/bin"
