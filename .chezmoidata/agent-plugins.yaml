@@ -59,7 +59,6 @@ plugins:
             - "pns@pns"
         - marketplace: "webdavis/skills"
           plugins:
-            - "clean-code@webdavis"
             - "git@webdavis"
         - marketplace: "max-sixty/worktrunk"
           plugins:
@@ -142,7 +141,6 @@ plugins:
           - "pns@pns"
       - marketplace: "webdavis/skills"
         plugins:
-          - "clean-code@webdavis"
           - "git@webdavis"
     hermes:
       - "hermes-memory-wiki"
