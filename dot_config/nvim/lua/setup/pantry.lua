@@ -1,7 +1,7 @@
 -- pantry.nvim carries packtools, so it is added before the plugin list and set up first.
 -- ui2 then shows and records the messages other plugins print while they start.
 vim.pack.add(
-  { { src = "https://github.com/webdavis/pantry.nvim", version = "9b21084f99361757c40a13386782b18140f44869" } },
+  { { src = "https://github.com/webdavis/pantry.nvim", version = "e106a3343252fcd2522a9d7cff9e615d72bc59de" } },
   { confirm = false }
 )
 
