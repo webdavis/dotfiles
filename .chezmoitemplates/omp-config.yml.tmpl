@@ -41,10 +41,10 @@
 {{- $merged = setValueAtPath (list "task" "maxConcurrency") (fromYaml "8") $merged -}}
 {{- $merged = setValueAtPath (list "defaultThinkingLevel") "auto" $merged -}}
 {{- $merged = setValueAtPath (list "modelRoles" "smol") "anthropic/claude-haiku-5-5:medium" $merged -}}
-{{- $merged = setValueAtPath (list "modelRoles" "opus") "anthropic/claude-opus-5-5:auto" $merged -}}
+{{- $merged = setValueAtPath (list "modelRoles" "opus") "anthropic/claude-opus-5-6:auto" $merged -}}
 {{- $merged = setValueAtPath (list "modelRoles" "astra") "openai-codex/gpt-6.3-astra:auto" $merged -}}
 {{- $merged = setValueAtPath (list "modelRoles" "sol") "openai-codex/gpt-6.2-sol:auto" $merged -}}
-{{- $merged = setValueAtPath (list "modelRoles" "sonnet") "anthropic/claude-sonnet-5-5:auto" $merged -}}
+{{- $merged = setValueAtPath (list "modelRoles" "sonnet") "anthropic/claude-sonnet-5-6:auto" $merged -}}
 {{- $merged = setValueAtPath (list "modelRoles" "fable") "anthropic/claude-fable-5-2:auto" $merged -}}
 
 {{- if eq (get . "ompProfile" | default "") "broccoli" -}}
@@ -55,10 +55,10 @@
 {{-   $merged = setValueAtPath (list "modelRoles" "advisor") "openai-codex/gpt-6.1-terra" $merged -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "slow") "openai-codex/gpt-6.2-sol:high" $merged -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "tiny") "anthropic/claude-haiku-5-5" $merged -}}
-{{-   $merged = setValueAtPath (list "modelRoles" "default") "anthropic/claude-sonnet-5-5" $merged -}}
-{{-   $merged = setValueAtPath (list "modelRoles" "plan") "anthropic/claude-opus-5-5:high" $merged -}}
+{{-   $merged = setValueAtPath (list "modelRoles" "default") "anthropic/claude-sonnet-5-6" $merged -}}
+{{-   $merged = setValueAtPath (list "modelRoles" "plan") "anthropic/claude-opus-5-6:high" $merged -}}
 {{-   $merged = setValueAtPath (list "cycleOrder") (list "default" "fable" "opus" "sonnet" "smol" "astra" "sol") $merged -}}
-{{-   $sonnet := "anthropic/claude-sonnet-5-5:medium" -}}
+{{-   $sonnet := "anthropic/claude-sonnet-5-6:medium" -}}
 {{-   $merged = setValueAtPath (list "task" "agentModelOverrides") (dict
         "task" $sonnet "reviewer" $sonnet "code-reviewer" $sonnet "test-engineer" $sonnet
         "security-auditor" $sonnet "security-reviewer" $sonnet "web-performance-auditor" $sonnet
@@ -95,11 +95,11 @@
 {{-   $merged = setValueAtPath (list "modelRoles" "advisor") "openai-codex/gpt-6.3-astra:medium" $merged -}}
 {{-   $merged = setValueAtPath (list "modelRoles" "tiny") "anthropic/claude-haiku-5-5:auto" $merged -}}
 {{-   $merged = setValueAtPath (list "cycleOrder") (list "default" "fable" "opus" "sonnet" "smol" "astra" "sol") $merged -}}
-{{-   $opus := "anthropic/claude-opus-5-5" -}}
+{{-   $opus := "anthropic/claude-opus-5-6" -}}
 {{-   $merged = setValueAtPath (list "task" "agentModelOverrides") (dict
         "task" $opus "reviewer" $opus "code-reviewer" $opus "test-engineer" $opus
         "security-auditor" $opus "security-reviewer" $opus "web-performance-auditor" $opus
-        "scout" "anthropic/claude-sonnet-5-5:medium" "sonic" "anthropic/claude-haiku-5-5") $merged -}}
+        "scout" "anthropic/claude-sonnet-5-6:medium" "sonic" "anthropic/claude-haiku-5-5") $merged -}}
 {{-   $merged = setValueAtPath (list "auth" "accountPolicies") (list (dict
         "provider" "anthropic"
         "account" (dict "accountId" "49df6a40-b594-41c9-823a-8018ea954825")
