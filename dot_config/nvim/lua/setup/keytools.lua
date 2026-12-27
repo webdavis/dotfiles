@@ -42,6 +42,7 @@ return {
     ["<leader>r"] = "rename",
     ["<leader>R"] = "rest (kulala)",
     ["<leader>s"] = "search",
+    ["<leader>sp"] = "plugins",
     ["<leader>T"] = "dam",
     ["<leader>u"] = "toggle",
     ["<leader>U"] = "urlview",
