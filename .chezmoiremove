@@ -17,3 +17,6 @@ Library/LaunchAgents/com.webdavis.osquery-*.plist
 .config/nvim/nvim-pack-lock.json
 {{ end }}
 {{ end }}
+
+# The clipboard keys moved into pantry.
+.config/nvim/lua/custom_api/clipboard.lua
