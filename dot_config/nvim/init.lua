@@ -1,4 +1,5 @@
 vim.loader.enable()
+require("config.packlock")
 
 -- `PROFILE=1 nvim` profiles startup.
 if vim.env.PROFILE then
