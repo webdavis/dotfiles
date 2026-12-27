@@ -18,16 +18,13 @@
 {{- $merged = setValueAtPath (list "dev" "autoqa") false $merged -}}
 {{- $merged = setValueAtPath (list "telemetry" "otlpExportEnabled") false $merged -}}
 {{- $merged = setValueAtPath (list "providers" "openai-codex" "daybreak") true $merged -}}
-{{- $merged = setValueAtPath (list "secrets" "enabled") true $merged -}}
+{{- $merged = setValueAtPath (list "secrets" "enabled") "on" $merged -}}
 
 {{- $merged = setValueAtPath (list "startup" "checkUpdate") true $merged -}}
 
 {{- $merged = setValueAtPath (list "symbolPreset") "unicode" $merged -}}
 {{- $merged = setValueAtPath (list "tui" "vimMode") true $merged -}}
 {{- $merged = setValueAtPath (list "hideThinkingBlock") true $merged -}}
-{{- $merged = setValueAtPath (list "display" "hideToolActivity") true $merged -}}
-{{- $merged = setValueAtPath (list "display" "showTokenUsage") false $merged -}}
-{{- $merged = setValueAtPath (list "display" "showTurnTime") false $merged -}}
 {{- $merged = setValueAtPath (list "display" "cacheMissMarker") true $merged -}}
 {{- $merged = setValueAtPath (list "error" "notify") "on" $merged -}}
 
