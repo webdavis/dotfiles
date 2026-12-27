@@ -1,5 +1,6 @@
 return function()
   require("yanky").setup({
-    highlight = { timer = 150 },
+    -- pantry's clipboard jar flashes pasted text, so yanky's put highlight would flash it twice.
+    highlight = { on_put = false, timer = 150 },
   })
 end
