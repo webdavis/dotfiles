@@ -8,7 +8,7 @@ local function justfile_with_gates(dir)
   local candidates = vim.fs.find(function(name)
     local lower = name:lower()
     return lower == "justfile" or lower == ".justfile"
-  end, { upward = true, type = "file", path = dir, limit = math.huge })
+  end, { upward = true, type = "file", follow = true, path = dir, limit = math.huge })
 
   for _, path in ipairs(candidates) do
     local text = table.concat(vim.fn.readfile(path), "\n")
