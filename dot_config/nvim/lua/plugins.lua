@@ -516,6 +516,20 @@ return {
         desc = "Snacks: marks",
       },
       {
+        "<leader>spf",
+        function()
+          require("custom_api.plugin_pickers").config()
+        end,
+        desc = "Snacks: find a plugin's configuration",
+      },
+      {
+        "<leader>spo",
+        function()
+          require("custom_api.plugin_pickers").open()
+        end,
+        desc = "Snacks: open a plugin's folder",
+      },
+      {
         "<leader>sq",
         function()
           Snacks.picker.qflist()
