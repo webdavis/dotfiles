@@ -37,7 +37,7 @@ broccoli:
       - package: "@webdavis/omp-stash"
         settings:
           stashKey: "ctrl+s"
-          pickKey: "alt+s"
+          pickKey: "alt+j"
       - package: "@webdavis/omp-quota"
       - package: "@webdavis/omp-personality"
         settings:
