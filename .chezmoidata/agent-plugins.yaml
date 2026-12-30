@@ -73,7 +73,6 @@ plugins:
             - "security-guidance@claude-plugins-official"
             - "playwright@claude-plugins-official"
       extensions:
-        - package: "omp-cache-meter"
         - package: "@webdavis/omp-clearscreen"
           settings:
             key: "ctrl+l"
